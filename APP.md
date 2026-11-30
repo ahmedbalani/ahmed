@@ -5,13 +5,16 @@ Update this file, including the changelog, with every code change.
 ## What it is
 Single-file app: `index.html` (vanilla HTML/CSS/JS, no dependencies, no build).
 Hosted on GitHub Pages from branch `main`, folder `/` → https://ahmedbalani.github.io/ahmed/
-Modeled on samab1/big-gunz. Program source: "Ahmed's 5-Day Muscle Plan" (intermediate lifter, full gym, goal: muscle).
+Modeled on samab1/big-gunz. Two programs, switched with the buttons at the top (choice saved in `lift5Prog`):
+- **My 5-Day Plan** (`plan`): "Ahmed's 5-Day Muscle Plan" — push/pull/legs/upper/lower (intermediate lifter, full gym, goal: muscle).
+- **Classic Split** (`classic`): the classic 5-day bodybuilding "bro split" — chest/back/shoulders/legs/arms, same as the PDF "Classic 5-Day Bodybuilding Split".
 
 ## Data model
-- `DAYS` = [{k, t, sub, ex:[...]}] for push/pull/legs/upper/lower. Each exercise from `X(name, sets, lo, hi, big, cue, feel, primary, secondary, extra)`.
-  `lo–hi` = rep range (double progression), `big` = 2–3 min rest (else 60–90 s), `extra.bw` = bodyweight OK, `extra.ss` = superset.
+- `PROGS` = {plan, classic} → {name, note, days, sched}. `PLAN_DAYS` (keys push/pull/legs/upper/lower), `CLASSIC_DAYS` (keys chest/back/shoulders/leg/arms — `leg`, not `legs`, so ids don't collide). `ALL_DAYS` = both; `DAYS`/`SCHED` = the current program.
+- Each day = {k, t, sub, ex:[...]}. Each exercise from `X(name, sets, lo, hi, big, cue, feel, primary, secondary, extra)`.
+  `lo–hi` = rep range (double progression), `big` = 2–3 min rest (else 60–90 s), `extra.bw` = bodyweight OK, `extra.ss` = superset, `extra.perLeg` = reps per leg.
 - Exercise id = `day-slug(name)`. ⚠️ Renaming an exercise changes its id and orphans its log history.
-- `VID` maps id → YouTube ID, embedded via youtube-nocookie iframe when the card is open.
+- `VID` maps id → YouTube ID, embedded via youtube-nocookie iframe when the card is open. An exercise with no verified ID shows a YouTube search link (`.ytsearch`) instead.
 - Muscle map: `BODY` path data (MIT © 2022 ELABBASSI Hicham, react-native-body-highlighter — see THIRD_PARTY_LICENSES.txt), `SLUGMAP`, `bodyMap()`.
 
 ## Storage (localStorage, this phone only)
@@ -59,6 +62,10 @@ Every ID was verified with `https://noembed.com/embed?url=https://www.youtube.co
 | Hip thrust | S_uZP4UH6J0 | Mind Pump TV |
 | Seated calf raise | smyXy_dhXo8 | Fitness Lab |
 | Hanging leg raise | -LHetdLNhjI | Testosterone Nation |
+| Dips (classic: Weighted Dips) | wjUmnZH528Y | Buff Dudes |
+| Close-grip bench press (classic) | LJeqLAmJLfs | NASM |
+
+Classic Split reuses the IDs above for the same lifts (Wide-Grip Lat Pulldown uses the pull-up/pulldown video). No verified video yet (search link shown): Pec Deck Fly, Straight-Arm Cable Pulldown, Seated Barbell Overhead Press, Reverse Pec Deck, Dumbbell Shrug, Walking Lunge, EZ-Bar Skull Crusher.
 
 ## Dev workflow
 1. Edit `index.html`. 2. Extract the `<script>` body and run `node --check`, then `npm test` (Playwright, see below). 3. Bump the "updated" date in the footer. 4. Commit + push to `main` (Pages redeploys in ~1 min). 5. Update this file.
@@ -78,7 +85,7 @@ Every ID was verified with `https://noembed.com/embed?url=https://www.youtube.co
 - `npm test` serves the folder on :8080 and runs `tests/app.spec.js` on an iPhone 15 screen in Safari (WebKit) and Chrome.
 - `npm run test:live` runs the same tests against https://ahmedbalani.github.io/ahmed/.
 - `npm run report` opens the last HTML report (screenshots + traces of failures).
-- Covers: backup reminder, iPhone-app auto-save/restore bridge, offline copy (`iOS/Lift/index.html`) identical to `index.html`, 5 tabs load, no JS errors, every exercise 4 sets + has a video, every card opens with 4 set rows/muscle map/video, logging + rest timer + reload persistence, add-weight tip, timer buttons, backup download, no sideways scroll.
+- Covers: program switch (Classic Split days, separate logs, remembered), backup reminder, iPhone-app auto-save/restore bridge, offline copy (`iOS/Lift/index.html`) identical to `index.html`, 5 tabs load, no JS errors, every exercise 4 sets, every My 5-Day Plan exercise has a video, every card opens with 4 set rows/muscle map/video, logging + rest timer + reload persistence, add-weight tip, timer buttons, backup download, no sideways scroll.
 - GitHub Actions (`.github/workflows/tests.yml`) runs them on every push to `main`, and every Monday also against the live site.
 - `package.json`, `tests/`, `.github/` are dev-only; the app is still just `index.html`.
 
@@ -88,3 +95,4 @@ Every ID was verified with `https://noembed.com/embed?url=https://www.youtube.co
 - **2026-11-17b** — Every exercise is now 4 sets (user request). Footer stamp 2026-11-17b. Older logs with fewer sets just won't trigger the add-weight tip until a full 4-set session is logged.
 - **2026-11-23** — Added Playwright tests + GitHub Actions. Fixed a bug they found: `pendingRender` was never declared, so leaving a weight/reps box threw an error every time. Footer stamp 2026-11-23. Synced the offline copy in `iOS/Lift/index.html`.
 - **2026-11-23b** — Backup reminder banner after 7 days. iPhone app: auto-backup to Files → On My iPhone → Lift → Lift backups (latest + one per day, 30 days), auto-restore when storage is empty, offline copy refreshed from the live site on every load. Xcode 'recommended settings' applied (deployment target now Xcode's recommended; Personal Team saved in project). Test that `iOS/Lift/index.html` matches `index.html`.
+- **2026-11-30** — Added the **Classic Split** (chest/back/shoulders/legs/arms, every exercise 4 sets) as a second program with a switch at the top; My 5-Day Plan and its logs are unchanged. Exercises without a verified video show a YouTube search link. Tests cover both programs. Footer stamp 2026-11-30. Synced `iOS/Lift/index.html`.

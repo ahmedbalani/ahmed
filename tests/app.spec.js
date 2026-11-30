@@ -1,6 +1,9 @@
 const { test, expect } = require('@playwright/test');
 
-const DAY_KEYS = ['push', 'pull', 'legs', 'upper', 'lower'];
+const PROGRAMS = {
+  plan: ['push', 'pull', 'legs', 'upper', 'lower'],
+  classic: ['chest', 'back', 'shoulders', 'leg', 'arms'],
+};
 
 // Fresh phone every test: no saved logs. YouTube is blocked so tests don't depend on it.
 test.beforeEach(async ({ page }) => {
@@ -22,23 +25,25 @@ test('app opens with all 5 day tabs', async ({ page }) => {
   await expect(page.locator('#tabs .tab.on')).toHaveAttribute('data-day', 'push');
 });
 
-test('program rules: every exercise is 4 sets and has a form video', async ({ page }) => {
+test('program rules: every exercise is 4 sets; every My 5-Day Plan exercise has a form video', async ({ page }) => {
   const problems = await page.evaluate(() => {
     const out = [];
-    for (const d of DAYS) for (const ex of d.ex) {
+    for (const d of ALL_DAYS) for (const ex of d.ex) {
       if (ex.sets !== 4) out.push(`${ex.name}: ${ex.sets} sets (should be 4)`);
-      if (!VID[ex.id]) out.push(`${ex.name}: no video`);
       if (!(ex.lo <= ex.hi)) out.push(`${ex.name}: bad rep range ${ex.lo}-${ex.hi}`);
     }
-    const ids = DAYS.flatMap(d => d.ex.map(e => e.id));
+    for (const d of PROGS.plan.days) for (const ex of d.ex) if (!VID[ex.id]) out.push(`${ex.name}: no video`);
+    Object.keys(VID).forEach(id => { if (!ALL_DAYS.some(d => d.ex.some(e => e.id === id))) out.push(`video for unknown exercise ${id}`); });
+    const ids = ALL_DAYS.flatMap(d => d.ex.map(e => e.id));
     ids.filter((id, i) => ids.indexOf(id) !== i).forEach(id => out.push(`duplicate id ${id}`));
     return out;
   });
   expect(problems).toEqual([]);
 });
 
-for (const key of DAY_KEYS) {
-  test(`${key} day: every exercise opens with log boxes, muscle map and video`, async ({ page }) => {
+for (const [pg, keys] of Object.entries(PROGRAMS)) for (const key of keys) {
+  test(`${pg} / ${key} day: every exercise opens with log boxes, muscle map and video`, async ({ page }) => {
+    await page.locator(`[data-prog="${pg}"]`).click();
     await page.locator(`[data-day="${key}"]`).click();
     await expect(page.locator('#tabs .tab.on')).toHaveAttribute('data-day', key);
 
@@ -52,7 +57,7 @@ for (const key of DAY_KEYS) {
       await expect(body).toHaveCount(1);
       await expect(body.locator('.set')).toHaveCount(4);
       await expect(body.locator('svg').first()).toBeVisible();          // muscle map
-      await expect(body.locator('.video iframe')).toHaveCount(1);       // form video
+      await expect(body.locator('.video iframe, .ytsearch')).toHaveCount(1); // form video (or YouTube search link)
       await page.locator('#day [data-open]').nth(i).click();            // close it
       await expect(body).toHaveCount(0);
     }
@@ -194,4 +199,22 @@ test('iPhone app offline copy is the same as the website', async ({}, testInfo) 
   const site = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'iOS/Lift/index.html'), 'utf8');
   expect(app === site, 'iOS/Lift/index.html is out of date — copy index.html over it').toBe(true);
+});
+
+test('switching to the Classic Split shows its 5 muscle-group days and is remembered', async ({ page }) => {
+  await page.locator('[data-prog="classic"]').click();
+  await expect(page.locator('[data-prog="classic"]')).toHaveClass(/on/);
+  await expect(page.locator('#tabs .tab')).toHaveCount(5);
+  await expect(page.locator('#tabs .tab.on')).toHaveAttribute('data-day', 'chest');
+  await expect(page.locator('#sched')).toContainText('Arms');
+  await page.locator('#day [data-open]').first().click();
+  await page.locator('#day .set .ck').first().click();
+  await expect(page.locator('.prog')).toContainText('1 / 24 sets today');
+  await page.reload();
+  await expect(page.locator('[data-prog="classic"]')).toHaveClass(/on/);
+  await expect(page.locator('.prog')).toContainText('1 / 24 sets today');
+  // Back to the old plan: its logs are separate and untouched.
+  await page.locator('[data-prog="plan"]').click();
+  await expect(page.locator('#tabs .tab.on')).toHaveAttribute('data-day', 'push');
+  await expect(page.locator('.prog')).toContainText('0 / 28 sets today');
 });

@@ -20,6 +20,11 @@ header h1 span{color:var(--acc)}
 .sched{display:flex;gap:4px;margin:14px 0 10px;overflow-x:auto}
 .sched div{flex:1;min-width:44px;text-align:center;font-size:.68rem;color:var(--faint);padding:4px 0;border-radius:6px;background:#181c23}
 .sched div b{display:block;font-size:.62rem;font-weight:600;color:#4b5363}
+.progsw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+.pg{background:var(--card);border:1px solid var(--line);color:var(--dim);border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit}
+.pg b{display:block;font-size:.88rem}.pg small{display:block;font-size:.7rem;color:var(--faint)}
+.pg.on{border-color:var(--acc);color:var(--txt)}.pg.on b{color:var(--acc)}
+.ytsearch{display:block;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--acc);font-weight:600;font-size:.9rem;text-decoration:none;margin-top:4px}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tab{background:var(--card);border:1px solid var(--line);color:var(--dim);border-radius:12px;padding:10px 0;font-size:.9rem;font-weight:600;cursor:pointer}
 .tab.on{background:var(--acc);border-color:var(--acc);color:#1a1405}
@@ -106,9 +111,10 @@ summary{cursor:pointer;color:var(--dim);font-size:.86rem}
 <div class="wrap">
 <header>
   <h1>Ahmed's <span>5-Day</span> Lift</h1>
-  <div class="sync">Your 5-day muscle plan</div>
+  <div class="sync">Your 5-day muscle plans</div>
 </header>
 <div id="bkwarn"><span id="bkwarnt"></span><button id="bkwarnbtn">Save backup</button></div>
+<div class="progsw" id="progsw"></div>
 <div class="sched" id="sched"></div>
 <div class="tabs" id="tabs"></div>
 <div id="day"></div>
@@ -128,7 +134,7 @@ summary{cursor:pointer;color:var(--dim);font-size:.86rem}
   <p id="bkinfo"></p>
   <div class="row"><button id="bkbtn">Save backup</button><label>Restore<input type="file" id="rsfile" accept=".json,application/json"></label></div>
 </div>
-<div class="foot">updated 2026-11-23b<br>Muscle diagrams adapted from react-native-body-highlighter<br>MIT License © 2022 ELABBASSI Hicham</div>
+<div class="foot">updated 2026-11-30<br>Muscle diagrams adapted from react-native-body-highlighter<br>MIT License © 2022 ELABBASSI Hicham</div>
 </div>
 <div id="timer"><div class="tt"><small id="tlabel">Rest</small><b id="tclock">0:00</b></div><button id="tplus">+30s</button><button id="tskip">Done</button></div>
 <div id="toast"></div>
@@ -169,7 +175,7 @@ function bodyMap(primary, secondary) {
 const X = (name, sets, lo, hi, big, cue, feel, primary, secondary, extra) =>
   Object.assign({ name, sets, lo, hi, big, cue, feel, primary, secondary }, extra || {});
 
-const DAYS = [
+const PLAN_DAYS = [
   { k: "push", t: "Push", sub: "Chest · Shoulders · Triceps", ex: [
     X("Barbell Bench Press", 4, 6, 8, true, "Shoulder blades pinched, feet planted. Lower to mid-chest under control, press up and slightly back.", "your chest driving the bar — not your shoulders taking over", ["chest"], ["shoulders", "triceps"]),
     X("Incline Dumbbell Press", 4, 8, 10, false, "Bench at about 30°. Elbows ~45° from your body, lower slow to a deep stretch.", "your upper chest, just under the collarbone", ["chest", "shoulders"], ["triceps"]),
@@ -215,7 +221,59 @@ const DAYS = [
     X("Hanging Leg Raise", 4, 10, 15, false, "Hang still, no swinging. Curl your pelvis up, lower slowly. Leave weight blank.", "your lower abs", ["abs"], ["forearms"], { bw: true })
   ]}
 ];
-DAYS.forEach(d => d.ex.forEach(e => e.id = d.k + "-" + e.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")));
+
+/* ---------- Classic 5-day bodybuilding split (one muscle group per day; matches the PDF) ---------- */
+const CLASSIC_DAYS = [
+  { k: "chest", t: "Chest", sub: "Upper, middle & lower chest", ex: [
+    X("Barbell Bench Press", 4, 6, 8, true, "Shoulder blades pinched, feet planted. Lower to mid-chest under control, press up and slightly back.", "your chest driving the bar — not your shoulders taking over", ["chest"], ["shoulders", "triceps"]),
+    X("Incline Dumbbell Press", 4, 8, 10, true, "Bench at about 30°. Elbows ~45° from your body, lower slow to a deep stretch.", "your upper chest, just under the collarbone", ["chest", "shoulders"], ["triceps"]),
+    X("Weighted Dips", 4, 8, 12, false, "Lean your torso forward, elbows slightly flared. Lower until you feel a chest stretch, then press up. Leave weight blank for bodyweight.", "your lower chest", ["chest", "triceps"], ["shoulders"], { bw: true }),
+    X("Machine Chest Press", 4, 10, 12, false, "Handles at mid-chest. Push out, control the return for a full stretch.", "your chest", ["chest"], ["triceps", "shoulders"]),
+    X("Low-to-High Cable Fly", 4, 12, 15, false, "Cables set low. Sweep your hands up and together to chin height, slight bend in the elbows.", "your upper chest squeezing at the top", ["chest"], ["shoulders"]),
+    X("Pec Deck Fly", 4, 12, 15, false, "Seat so handles are at chest height. Bring them together in a hugging arc, squeeze 1 second, open slow.", "a stretch across your chest, then a hard squeeze", ["chest"], [])
+  ]},
+  { k: "back", t: "Back", sub: "Width (lats) · Thickness · Lower back", ex: [
+    X("Deadlift", 4, 5, 6, true, "Bar over mid-foot, brace, push the floor away. Hips and shoulders rise together.", "your back, glutes and hamstrings, back flat and tight", ["lowerback", "glutes", "hamstrings"], ["upperback", "traps", "forearms", "quads"]),
+    X("Weighted Pull-Up", 4, 6, 10, true, "Start from a full hang. Pull elbows down to your ribs, chest up to the bar. Leave weight blank for bodyweight.", "the wings of your back under your armpits", ["lats", "upperback"], ["biceps", "forearms"], { bw: true }),
+    X("Barbell Row", 4, 8, 10, true, "Hinge to ~45°, back flat. Row the bar to your lower ribs, pause, lower under control.", "your mid-back squeezing between the shoulder blades", ["upperback", "lats"], ["lowerback", "biceps", "reardelts"]),
+    X("Wide-Grip Lat Pulldown", 4, 10, 12, false, "Hands wider than shoulders. Pull to your upper chest, elbows down and back.", "your lats, for a wider back", ["lats"], ["biceps", "upperback"]),
+    X("Seated Cable Row", 4, 10, 12, false, "Sit tall, let the weight stretch you forward, then row to your belly and squeeze.", "your mid-back and lats", ["upperback", "lats"], ["biceps"]),
+    X("Straight-Arm Cable Pulldown", 4, 12, 15, false, "Arms nearly straight, slight hinge. Sweep the bar down to your thighs, squeeze, return slow.", "your lats — not your triceps", ["lats"], ["upperback"])
+  ]},
+  { k: "shoulders", t: "Delts", sub: "Shoulders: front, side & rear delts · Traps", ex: [
+    X("Seated Barbell Overhead Press", 4, 6, 8, true, "Back on the pad, ribs down. Press from collarbone to overhead, head moves through at the top.", "the front and side of your shoulders", ["shoulders"], ["triceps", "traps"]),
+    X("Seated Dumbbell Shoulder Press", 4, 8, 10, true, "Back flat on the pad, ribs down. Press up and slightly in; don't clang the bells.", "the front and side of your shoulders", ["shoulders"], ["triceps", "traps"]),
+    X("Dumbbell Lateral Raise", 4, 12, 15, false, "Slight lean forward, lead with elbows, stop at shoulder height. Light and strict.", "the side of your shoulder", ["shoulders"], []),
+    X("Cable Lateral Raise", 4, 12, 15, false, "Cable from low and behind you. Lead with the elbow, raise to shoulder height, lower slow. Weight & reps per arm.", "the side of your shoulder — not your traps", ["shoulders"], []),
+    X("Reverse Pec Deck", 4, 12, 15, false, "Face the pad, arms straight out front. Sweep them back to your sides, pause, return slow.", "the back of your shoulders", ["reardelts"], ["upperback"]),
+    X("Dumbbell Shrug", 4, 10, 12, false, "Stand tall, arms straight. Shrug straight up toward your ears, hold 1 second, lower slow. No rolling.", "your traps, at the top of your shoulders", ["traps"], ["forearms"])
+  ]},
+  { k: "leg", t: "Legs", sub: "Quads · Hamstrings · Glutes · Calves", ex: [
+    X("Back Squat", 4, 6, 8, true, "Brace hard, sit down between your heels to at least parallel, drive up through mid-foot.", "your quads and glutes, back staying tight", ["quads", "glutes"], ["adductors", "lowerback", "abs"]),
+    X("Romanian Deadlift", 4, 8, 10, true, "Soft knees, push hips back, bar slides down your thighs until a strong hamstring stretch.", "a big stretch in the back of your thighs — not your lower back", ["hamstrings", "glutes"], ["lowerback", "forearms"]),
+    X("Leg Press", 4, 10, 12, true, "Feet mid-platform. Lower until knees are deep but your lower back stays on the pad.", "your quads, with glutes helping", ["quads", "glutes"], ["adductors"]),
+    X("Walking Lunge", 4, 10, 10, false, "Long steps, torso upright. Back knee nearly touches the floor, push through the front heel. Reps per leg.", "the front thigh and glute of your front leg", ["quads", "glutes"], ["hamstrings", "adductors"], { perLeg: true }),
+    X("Lying Leg Curl", 4, 10, 12, false, "Hips pressed into the pad. Curl all the way, pause, lower slowly.", "the back of your thighs", ["hamstrings"], ["calves"]),
+    X("Leg Extension", 4, 12, 15, false, "Sit back, grip the handles. Squeeze hard at the top for a second.", "the front of your thighs burning", ["quads"], []),
+    X("Standing Calf Raise", 4, 12, 15, false, "Full stretch at the bottom with a 1-second pause, then all the way up on your toes.", "your calves — pause, don't bounce", ["calves"], [])
+  ]},
+  { k: "arms", t: "Arms", sub: "Biceps · Triceps · Abs", ex: [
+    X("Barbell Curl", 4, 8, 10, false, "Elbows still by your sides. No swinging — curl up, lower slow for 2–3 seconds.", "your biceps doing all the lifting", ["biceps"], ["forearms"]),
+    X("Close-Grip Bench Press", 4, 8, 10, true, "Hands about shoulder-width, elbows tucked. Lower to the lower chest, press to lockout.", "the back of your upper arms", ["triceps"], ["chest", "shoulders"]),
+    X("Incline Dumbbell Curl", 4, 10, 12, false, "Lie back on a 45–60° bench, arms hanging straight. Curl without letting elbows drift forward.", "a big stretch in your biceps at the bottom", ["biceps"], []),
+    X("EZ-Bar Skull Crusher", 4, 10, 12, false, "Upper arms angled slightly back and still. Lower the bar to just behind your forehead, extend.", "a deep stretch in the back of your arm", ["triceps"], []),
+    X("Hammer Curl", 4, 10, 12, false, "Palms facing each other, thumbs up. Curl straight up, controlled down.", "the outer biceps and top of your forearm", ["biceps", "forearms"], []),
+    X("Rope Triceps Pushdown", 4, 12, 15, false, "Elbows pinned to your sides. Push down and spread the rope apart at the bottom.", "the back of your upper arm", ["triceps"], ["forearms"]),
+    X("Hanging Leg Raise", 4, 12, 15, false, "Hang still, no swinging. Curl your pelvis up, lower slowly. Leave weight blank.", "your lower abs", ["abs"], ["forearms"], { bw: true })
+  ]}
+];
+
+const PROGS = {
+  plan: { name: "My 5-Day Plan", note: "Push · Pull · Legs + Up/Low", days: PLAN_DAYS, sched: ["Push", "Pull", "Legs", "Rest", "Upper", "Lower", "Rest"] },
+  classic: { name: "Classic Split", note: "One muscle group a day", days: CLASSIC_DAYS, sched: ["Chest", "Back", "Delts", "Legs", "Arms", "Rest", "Rest"] }
+};
+const ALL_DAYS = PLAN_DAYS.concat(CLASSIC_DAYS);
+ALL_DAYS.forEach(d => d.ex.forEach(e => e.id = d.k + "-" + e.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")));
 // Form videos — every ID verified via oEmbed (real channel + embeddable). See APP.md.
 const VID = {
 "push-barbell-bench-press": "gRVjAtPip0Y",
@@ -251,9 +309,40 @@ const VID = {
 "lower-seated-leg-curl": "G5iP_YcDQdE",
 "lower-hip-thrust": "S_uZP4UH6J0",
 "lower-seated-calf-raise": "smyXy_dhXo8",
-"lower-hanging-leg-raise": "-LHetdLNhjI"
+"lower-hanging-leg-raise": "-LHetdLNhjI",
+// Classic split (same verified videos where it's the same lift; new: dips, close-grip bench)
+"chest-barbell-bench-press": "gRVjAtPip0Y",
+"chest-incline-dumbbell-press": "QEY2z5LtB9Y",
+"chest-weighted-dips": "wjUmnZH528Y",
+"chest-machine-chest-press": "B-zyH8OTlsg",
+"chest-low-to-high-cable-fly": "DjM_nYgRhjE",
+"back-deadlift": "dfYIApfWS5o",
+"back-weighted-pull-up": "AKl1em_pH_c",
+"back-barbell-row": "Lf4LUL3FeUM",
+"back-wide-grip-lat-pulldown": "AKl1em_pH_c",
+"back-seated-cable-row": "oFtfkSElE0s",
+"shoulders-seated-dumbbell-shoulder-press": "WKEl69bIGus",
+"shoulders-dumbbell-lateral-raise": "XPPfnSEATJA",
+"shoulders-cable-lateral-raise": "qghfvzcoS2I",
+"leg-back-squat": "irA7MTz96ho",
+"leg-romanian-deadlift": "uhghy9pFIPY",
+"leg-leg-press": "K5n2vg3oZa4",
+"leg-lying-leg-curl": "SbSNUXPRkc8",
+"leg-leg-extension": "4zOky6-n78I",
+"leg-standing-calf-raise": "ucy86plaufg",
+"arms-barbell-curl": "SDFZBaJcTsU",
+"arms-close-grip-bench-press": "LJeqLAmJLfs",
+"arms-incline-dumbbell-curl": "rAx_tf13V5k",
+"arms-hammer-curl": "CFBZ4jN1CMI",
+"arms-rope-triceps-pushdown": "vPeQu_L-1n0",
+"arms-hanging-leg-raise": "-LHetdLNhjI"
 };
-const SCHED = ["Push", "Pull", "Legs", "Rest", "Upper", "Lower", "Rest"];
+// Exercises with no verified video yet get a "find a form video on YouTube" search link instead.
+
+let prog = LS0("lift5Prog", "plan");
+if (!PROGS[prog]) prog = "plan";
+let DAYS = PROGS[prog].days, SCHED = PROGS[prog].sched;
+function LS0(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
 
 /* ---------- Storage: account database when available, phone cache always ---------- */
 const LS = {
@@ -387,7 +476,7 @@ function suggestDay() {
   // the day after whichever workout you did most recently
   let best = null, idx = 0;
   DAYS.forEach((d, i) => { const l = lastDone(d); if (l && (!best || l > best)) { best = l; idx = i; } });
-  if (!best) return "push";
+  if (!best) return DAYS[0].k;
   if (best === today()) return DAYS[idx].k;
   return DAYS[(idx + 1) % DAYS.length].k;
 }
@@ -396,6 +485,8 @@ function suggestDay() {
 function render(keepScroll) {
   const day = DAYS.find(d => d.k === curDay) || DAYS[0];
   const nextK = suggestDay();
+  document.getElementById("progsw").innerHTML = Object.keys(PROGS).map(k =>
+    "<button class='pg" + (k === prog ? " on" : "") + "' data-prog='" + k + "'><b>" + PROGS[k].name + "</b><small>" + PROGS[k].note + "</small></button>").join("");
   document.getElementById("sched").innerHTML = SCHED.map((s, i) => "<div><b>DAY " + (i + 1) + "</b>" + s + "</div>").join("");
   document.getElementById("tabs").innerHTML = DAYS.map(d =>
     "<button class='tab" + (d.k === day.k ? " on" : "") + "' data-day='" + d.k + "'>" + d.t + "</button>").join("");
@@ -417,7 +508,7 @@ function card(ex, i) {
   const reps = ex.lo === ex.hi ? ex.hi : ex.lo + "–" + ex.hi;
   let h = "<div class='card" + (full ? " done" : "") + "' id='c-" + ex.id + "'><div class='head' data-open='" + ex.id + "'>" +
     "<div class='num'>" + (full ? "✓" : i + 1) + "</div><div class='ht'><b>" + esc(ex.name) + "</b><small>" + ex.sets + " × " + reps +
-    (ex.name.startsWith("Bulgarian") ? " per leg" : "") + "</small></div><div class='ss'>" + (dc ? dc + "/" + ex.sets : "") + "</div></div>";
+    (ex.name.startsWith("Bulgarian") || ex.perLeg ? " per leg" : "") + "</small></div><div class='ss'>" + (dc ? dc + "/" + ex.sets : "") + "</div></div>";
   if (isOpen) h += body(ex);
   return h + "</div>";
 }
@@ -445,6 +536,8 @@ function body(ex) {
   if (v) {
     h += "<div class='lbl'>HOW TO DO IT</div><div class='video'><iframe src='https://www.youtube-nocookie.com/embed/" + v + "?rel=0&playsinline=1&modestbranding=1' title='" + esc(ex.name) + " form video' allow='accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen' allowfullscreen loading='lazy'></iframe></div>" +
       "<a class='yt' href='https://www.youtube.com/watch?v=" + v + "' target='_blank' rel='noopener'>Video won't play? Open on YouTube ↗</a>";
+  } else {
+    h += "<div class='lbl'>HOW TO DO IT</div><a class='ytsearch' href='https://www.youtube.com/results?search_query=" + encodeURIComponent(ex.name + " proper form") + "' target='_blank' rel='noopener'>▶ Watch " + esc(ex.name) + " form videos on YouTube ↗</a>";
   }
   const hist = (logs[ex.id] || []).filter(e => okSets(e).length).slice(-8).reverse();
   if (hist.length) {
@@ -482,10 +575,16 @@ document.getElementById("tskip").onclick = () => { clearInterval(tInt); document
 
 /* ---------- Events ---------- */
 let pendingRender = false;
-const findEx = id => { for (const d of DAYS) for (const e of d.ex) if (e.id === id) return e; };
+const findEx = id => { for (const d of ALL_DAYS) for (const e of d.ex) if (e.id === id) return e; };
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-day],[data-open],[data-ck]");
+  const t = ev.target.closest("[data-prog],[data-day],[data-open],[data-ck]");
   if (!t) return;
+  if (t.dataset.prog) {
+    if (t.dataset.prog === prog) return;
+    prog = t.dataset.prog; LS.set("lift5Prog", prog);
+    DAYS = PROGS[prog].days; SCHED = PROGS[prog].sched;
+    curDay = suggestDay(); LS.set("lift5Day", curDay); openId = null; render(); window.scrollTo(0, 0); return;
+  }
   if (t.dataset.day) { curDay = t.dataset.day; LS.set("lift5Day", curDay); openId = null; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.open) {
     openId = openId === t.dataset.open ? null : t.dataset.open; render(true);
@@ -523,7 +622,7 @@ document.addEventListener("focusout", ev => {
   }, 50);
 });
 
-if (!curDay) curDay = suggestDay();
+if (!curDay || !DAYS.some(d => d.k === curDay)) curDay = suggestDay();
 render();
 renderBackup();
 document.getElementById("bkbtn").onclick = backup;
