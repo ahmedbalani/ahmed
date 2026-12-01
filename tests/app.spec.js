@@ -421,3 +421,60 @@ test.describe('food', () => {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 });
+
+test.describe('exercises library', () => {
+  test.beforeEach(async ({ page }) => { await page.locator('.bnav [data-view="lib"]').click(); });
+
+  test('muscle-group cards with highlighted figures', async ({ page }) => {
+    await expect(page.locator('.xhead h2')).toHaveText('Exercises');
+    await expect(page.locator('.xcard b')).toHaveText(['Chest', 'Back', 'Legs', 'Glutes', 'Deltoids', 'Biceps', 'Triceps', 'Forearm', 'Abs']);
+    for (const c of await page.locator('.xcard').all()) await expect(c.locator('.mhl').first()).toBeAttached();
+  });
+
+  test('open a group, open an exercise, save it', async ({ page }) => {
+    await page.locator('[data-xgroup="chest"]').click();
+    await expect(page.locator('.xhead h2')).toHaveText('Chest');
+    await expect(page.locator('.xrow', { hasText: 'Barbell Bench Press' })).toHaveCount(1);   // in both programs, listed once
+    await page.locator('.xrow', { hasText: 'Barbell Bench Press' }).click();
+    await expect(page.locator('.sheet')).toContainText('My plan · Push');
+    await expect(page.locator('.sheet')).toContainText('Classic · Chest');
+    await expect(page.locator('.sheet .video iframe')).toHaveCount(1);
+    await page.locator('[data-xsave]').click();
+    await expect(page.locator('[data-xsave]')).toHaveText('★ Saved');
+    await page.locator('.shh [data-fsheetclose]').click();
+    await page.locator('[data-xback]').click();
+    await page.locator('[data-xsaved]').click();
+    await expect(page.locator('.xrow')).toHaveCount(1);
+    await page.reload();
+    await page.locator('[data-xsaved]').click();
+    await expect(page.locator('.xrow')).toContainText('Barbell Bench Press');
+  });
+
+  test('search and equipment filter', async ({ page }) => {
+    await page.locator('#xq').fill('curl');
+    await expect(page.locator('.xcard')).toHaveCount(0);
+    const n = await page.locator('.xrow').count();
+    expect(n).toBeGreaterThan(3);
+    await page.locator('[data-xfilter]').click();
+    await page.locator('[data-xequip="Dumbbell"]').click();
+    for (const r of await page.locator('.xrow small').all()) await expect(r).toContainText('Dumbbell');
+  });
+
+  test('history from the Workout tab shows in the library', async ({ page }) => {
+    await page.locator('.bnav [data-view="lift"]').click();
+    await page.locator('#day [data-open]').first().click();
+    const set1 = page.locator('#day .set').first();
+    await set1.locator('[data-f=w]').fill('185');
+    await set1.locator('[data-f=r]').fill('8');
+    await set1.locator('.ck').click();
+    await page.locator('.bnav [data-view="lib"]').click();
+    await page.locator('#xq').fill('bench press');
+    await page.locator('.xrow', { hasText: 'Barbell Bench Press' }).click();
+    await expect(page.locator('.sheet .hist')).toContainText('185×8');
+  });
+
+  test('library fits an iPhone screen', async ({ page }) => {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+});

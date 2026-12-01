@@ -138,6 +138,36 @@ body.noscroll{overflow:hidden}
 .shh b{font-size:1.1rem}.shh button{background:var(--card2);border:0;color:var(--txt);border-radius:50%;width:32px;height:32px;cursor:pointer}
 .shb{overflow-y:auto;padding:4px 16px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 .whist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #22262e;font-size:.88rem}.whist span{color:var(--dim)}
+.xhead{display:flex;align-items:center;justify-content:space-between;margin:12px 0 12px;gap:8px}
+.xhead h2{margin:0;font-size:1.25rem;flex:1;text-align:center}
+.xsp{width:94px}
+.xbtn.round{width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--acc);display:grid;place-items:center;cursor:pointer;margin-right:48px}
+.xpill{display:flex;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:3px}
+.xpill button{width:44px;height:40px;border:0;background:none;color:var(--acc);border-radius:20px;display:grid;place-items:center;cursor:pointer}
+.xpill button.on{background:#1e3350}
+.xsearch{display:flex;align-items:center;gap:8px;background:#23262c;border-radius:26px;padding:0 16px;margin-bottom:12px}
+.xsearch .ic{color:var(--acc);flex:none}
+.xsearch input{flex:1;background:none;border:0;color:var(--txt);font-size:17px;padding:13px 0;outline:none;min-width:0}
+.xchips{display:flex;gap:6px;overflow-x:auto;margin:-2px 0 12px;padding-bottom:2px}
+.xchips button{flex:none;background:var(--card);border:1px solid var(--line);color:var(--dim);border-radius:18px;padding:7px 13px;font:600 .82rem/1 inherit;cursor:pointer}
+.xchips button.on{background:var(--acc);border-color:var(--acc);color:#04121f}
+.xcards{display:flex;flex-direction:column;gap:10px}
+.xcard{position:relative;display:flex;align-items:center;height:150px;background:#11223a;border:0;border-radius:14px;overflow:hidden;padding:0;cursor:pointer;text-align:left;color:var(--txt)}
+.xcard .xt{position:relative;z-index:1;padding-left:24px;flex:1}
+.xcard .xt b{display:block;font-size:1.55rem;font-weight:700;letter-spacing:-.2px}
+.xcard .xt small{color:#8fa6c4;font-size:.78rem}
+.fig{position:absolute;right:0;top:0;width:58%;height:100%}
+.fig .mgr{fill:#a3a8b0;stroke:#3a3f47;stroke-width:3}
+.fig .mhl{fill:#d9603f;stroke:#7a2a17;stroke-width:3}
+.xbanner{position:relative;height:150px;background:#11223a;border-radius:14px;overflow:hidden;margin-bottom:10px}
+.xbanner .fig{width:100%}
+.xrow{display:flex;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);text-align:left;padding:13px 16px;cursor:pointer;font:inherit}
+.xrow:last-child{border-bottom:0}
+.xrow div{flex:1;min-width:0}.xrow b{display:block;font-size:1rem;font-weight:600}.xrow small{color:var(--dim);font-size:.8rem}
+.xempty{text-align:center;margin-top:30px}
+.xmeta{display:flex;justify-content:space-between;color:var(--dim);font-size:.85rem;margin:10px 0 6px}
+.xsave{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 14px;font:600 .85rem inherit;cursor:pointer;margin-bottom:6px}
+.xsave.on{border-color:var(--acc);color:var(--acc)}
 .progsw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
 .pg{background:var(--card);border:1px solid var(--line);color:var(--dim);border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit}
 .pg b{display:block;font-size:.88rem}.pg small{display:block;font-size:.7rem;color:var(--faint)}
@@ -251,18 +281,20 @@ summary{cursor:pointer;color:var(--dim);font-size:.86rem}
 </div>
 <div id="fview" hidden></div>
 <div id="pview" hidden></div>
+<div id="xview" hidden></div>
 <div class="bk">
   <h3>Backup</h3>
   <p id="bkinfo"></p>
   <div class="row"><button id="bkbtn">Save backup</button><label>Restore<input type="file" id="rsfile" accept=".json,application/json"></label></div>
 </div>
-<div class="foot">updated 2026-11-30e<br>Muscle diagrams adapted from react-native-body-highlighter<br>MIT License © 2022 ELABBASSI Hicham</div>
+<div class="foot">updated 2026-11-30f<br>Muscle diagrams adapted from react-native-body-highlighter<br>MIT License © 2022 ELABBASSI Hicham</div>
 </div>
 <div id="timer"><div class="tt"><small id="tlabel">Rest</small><b id="tclock">0:00</b></div><button id="tplus">+30s</button><button id="tskip">Done</button></div>
 <div id="toast"></div>
 <nav class="bnav"><div class="bpill">
   <button data-view="food"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Today</span></button>
   <button data-view="lift"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg><span>Workout</span></button>
+  <button data-view="lib"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/></svg><span>Exercises</span></button>
   <button data-view="progress"><svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V7M15 20v-9M20 20V4"/></svg><span>Progress</span></button>
 </div><button class="fab" data-fab="1" aria-label="Add food"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav>
 <script>
@@ -1042,11 +1074,13 @@ function showView() {
   document.getElementById("wview").hidden = view !== "lift";
   document.getElementById("fview").hidden = view !== "food";
   document.getElementById("pview").hidden = view !== "progress";
+  document.getElementById("xview").hidden = view !== "lib";
   document.querySelector("header").hidden = view !== "lift";
   document.querySelectorAll(".bnav [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view));
-  if (view !== "food") document.body.classList.remove("noscroll");
+  document.body.classList.remove("noscroll");
   if (view === "food") renderFood();
   if (view === "progress") renderProgress();
+  if (view === "lib") renderLib();
 }
 
 /* food events */
@@ -1134,6 +1168,134 @@ document.addEventListener("submit", ev => {
     LS.set("lift5UsdaKey", val("key"));
     closeSheet(); saveFood(); toast("✓ Settings saved"); renderFood();
   }
+});
+
+/* ---------- Exercises library (muscle-group cards, search, saved, equipment filter) ---------- */
+const GROUPS = [
+  { k: "chest", t: "Chest", keys: ["chest"], side: "front", vb: "102 230 520 368", hl: ["chest"] },
+  { k: "back", t: "Back", keys: ["lats", "upperback", "lowerback", "traps"], side: "back", vb: "776 250 620 440", hl: ["upper-back", "lower-back", "trapezius"] },
+  { k: "legs", t: "Legs", keys: ["quads", "hamstrings", "calves", "adductors"], side: "front", vb: "62 620 600 425", hl: ["quadriceps", "adductors", "calves", "tibialis"] },
+  { k: "glutes", t: "Glutes", keys: ["glutes"], side: "back", vb: "806 520 560 397", hl: ["gluteal"] },
+  { k: "delts", t: "Deltoids", keys: ["shoulders", "reardelts"], side: "front", vb: "102 220 520 368", hl: ["deltoids"] },
+  { k: "biceps", t: "Biceps", keys: ["biceps"], side: "front", vb: "62 300 600 425", hl: ["biceps"] },
+  { k: "triceps", t: "Triceps", keys: ["triceps"], side: "back", vb: "786 290 600 425", hl: ["triceps"] },
+  { k: "forearm", t: "Forearm", keys: ["forearms"], side: "front", vb: "12 420 700 496", hl: ["forearm"] },
+  { k: "abs", t: "Abs", keys: ["abs"], side: "front", vb: "122 390 480 340", hl: ["abs", "obliques"] }
+];
+const EQUIP = ["Barbell", "Dumbbell", "Cable", "Machine", "Bodyweight"];
+function equipOf(n) {
+  n = n.toLowerCase();
+  if (/dumbbell/.test(n)) return "Dumbbell";
+  if (/pull-up|dips|leg raise|lunge|split squat/.test(n)) return "Bodyweight";
+  if (/cable|pulldown|pushdown|face pull/.test(n)) return "Cable";
+  if (/machine|leg press|leg curl|leg extension|pec deck|hack squat|calf raise|chest-supported/.test(n)) return "Machine";
+  return "Barbell";
+}
+// one entry per exercise name, across both programs
+const LIB = (() => {
+  const m = new Map();
+  ALL_DAYS.forEach(d => d.ex.forEach(e => {
+    const name = e.name.replace(/ \(superset\)$/, "");
+    if (!m.has(name)) m.set(name, { name, ex: e, ids: [], days: [], equip: equipOf(name) });
+    const L = m.get(name); L.ids.push(e.id);
+    const prog = PLAN_DAYS.includes(d) ? "My plan" : "Classic";
+    L.days.push(prog + " · " + d.t);
+  }));
+  return [...m.values()].sort((a, b) => a.name < b.name ? -1 : 1);
+})();
+let libGroup = null, libQ = "", libSavedOnly = false, libShowFilter = false, libEquip = "", libOpen = null;
+let libSaved = LS.get("lift5SavedEx", []);
+const inGroup = (L, g) => L.ex.primary.some(k => g.keys.includes(k));
+
+function figure(g) {
+  const side = g.side, hl = new Set(g.hl);
+  let paths = "";
+  for (const slug in BODY[side]) {
+    if (slug === "hair" || slug === "head") continue;
+    const on = hl.has(slug);
+    for (const d of BODY[side][slug]) paths += "<path d='" + d + "' class='" + (on ? "mhl" : "mgr") + "'/>";
+  }
+  return "<svg class='fig' viewBox='" + g.vb + "' preserveAspectRatio='xMidYMid meet' aria-hidden='true'>" + paths + "</svg>";
+}
+function libRow(L) {
+  const reps = L.ex.lo === L.ex.hi ? L.ex.hi : L.ex.lo + "–" + L.ex.hi, saved = libSaved.includes(L.name);
+  return "<button class='xrow' data-xopen='" + esc(L.name) + "'><div><b>" + esc(L.name) + "</b><small>" + L.ex.sets + " × " + reps + " · " + L.equip +
+    (saved ? " · ★ Saved" : "") + "</small></div>" + CHEV + "</button>";
+}
+function renderLib() {
+  const el = document.getElementById("xview"); if (!el) return;
+  const g = GROUPS.find(x => x.k === libGroup);
+  const q = libQ.trim().toLowerCase();
+  let list = LIB.filter(L => (!g || inGroup(L, g)) && (!libSavedOnly || libSaved.includes(L.name)) &&
+    (!libEquip || L.equip === libEquip) && (!q || L.name.toLowerCase().includes(q)));
+  const showCards = !g && !q && !libSavedOnly && !libEquip;
+  let h = "<div class='xhead'>" + (g || libSavedOnly ? "<button class='xbtn round' data-xback='1' aria-label='Back'>" + icon("<path d='M19 12H5M11 6l-6 6 6 6'/>") + "</button>" : "<span class='xsp'></span>") +
+    "<h2>" + (g ? g.t : libSavedOnly ? "Saved" : "Exercises") + "</h2>" +
+    "<div class='xpill'><button data-xsaved='1' class='" + (libSavedOnly ? "on" : "") + "' aria-label='Saved exercises'>" + icon("<path d='M6 3h12v18l-6-4-6 4z'/>") + "</button>" +
+    "<button data-xfilter='1' class='" + (libShowFilter || libEquip ? "on" : "") + "' aria-label='Filter by equipment'>" + icon("<path d='M3 4h18l-7 9v6l-4 2v-8z'/>") + "</button></div></div>";
+  h += "<div class='xsearch'>" + icon("<circle cx='11' cy='11' r='7'/><path d='M20 20l-4-4'/>") +
+    "<input id='xq' type='search' placeholder='Search' value='" + esc(libQ) + "' enterkeyhint='search'></div>";
+  if (libShowFilter || libEquip) h += "<div class='xchips'>" + ["All"].concat(EQUIP).map(e =>
+    "<button data-xequip='" + (e === "All" ? "" : e) + "' class='" + ((e === "All" ? !libEquip : libEquip === e) ? "on" : "") + "'>" + e + "</button>").join("") + "</div>";
+  if (showCards) {
+    h += "<div class='xcards'>" + GROUPS.map(gr => {
+      const n = LIB.filter(L => inGroup(L, gr)).length;
+      return "<button class='xcard' data-xgroup='" + gr.k + "'><span class='xt'><b>" + gr.t + "</b><small>" + n + " exercise" + (n === 1 ? "" : "s") + "</small></span>" + figure(gr) + "</button>";
+    }).join("") + "</div>";
+  } else {
+    if (g) h += "<div class='xbanner'>" + figure(g) + "</div>";
+    h += list.length ? "<div class='hlist'>" + list.map(libRow).join("") + "</div>"
+      : "<p class='fhint xempty'>" + (libSavedOnly && !libSaved.length ? "No saved exercises yet. Open one and tap ☆ Save." : "No exercises match.") + "</p>";
+  }
+  if (libOpen) { const L = LIB.find(x => x.name === libOpen); if (L) h += sheet(L.name, libDetail(L)); }
+  el.innerHTML = h;
+  document.body.classList.toggle("noscroll", !!libOpen && view === "lib");
+}
+function libDetail(L) {
+  const ex = L.ex, reps = ex.lo === ex.hi ? ex.hi : ex.lo + "–" + ex.hi, saved = libSaved.includes(L.name);
+  let h = "<div class='xmeta'><span>" + ex.sets + " sets × " + reps + " reps</span><span>" + L.equip + "</span></div>" +
+    "<button class='xsave" + (saved ? " on" : "") + "' data-xsave='" + esc(L.name) + "'>" + (saved ? "★ Saved" : "☆ Save") + "</button>" +
+    "<p class='cue'>" + esc(ex.cue) + "</p><div class='feel'><b>Feel it in:</b> " + esc(ex.feel) + "</div>" +
+    "<div class='lbl'>MUSCLES</div>" + bodyMap(ex.primary, ex.secondary) + "<div class='chips'>" +
+    ex.primary.map(k => "<span class='chip p'>" + MNAME[k] + "</span>").join("") +
+    ex.secondary.map(k => "<span class='chip s'>" + MNAME[k] + "</span>").join("") + "</div>";
+  const v = L.ids.map(id => VID[id]).find(Boolean);
+  h += "<div class='lbl'>HOW TO DO IT</div>" + (v
+    ? "<div class='video'><iframe src='https://www.youtube-nocookie.com/embed/" + v + "?rel=0&playsinline=1&modestbranding=1' title='" + esc(L.name) + " form video' allow='accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen' allowfullscreen loading='lazy'></iframe></div>"
+    : "<a class='ytsearch' href='https://www.youtube.com/results?search_query=" + encodeURIComponent(L.name + " proper form") + "' target='_blank' rel='noopener'>▶ Watch " + esc(L.name) + " form videos on YouTube ↗</a>");
+  h += "<div class='lbl'>IN YOUR PROGRAMS</div><p class='fhint'>" + L.days.map(esc).join(" · ") + "</p>";
+  const hist = [];
+  L.ids.forEach(id => (logs[id] || []).forEach(e => { if (okSets(e).length) hist.push(e); }));
+  hist.sort((a, b) => a.d < b.d ? 1 : -1);
+  if (hist.length) {
+    let best = null;
+    hist.forEach(e => okSets(e).forEach(x => { const w = parseFloat(x.w); if (!isNaN(w) && (!best || w > best.w || (w === best.w && +x.r > +best.r))) best = { w, r: x.r, d: e.d }; }));
+    h += "<div class='lbl'>YOUR HISTORY</div><div class='hist'>" + hist.slice(0, 8).map(e => "<div><b>" + fmtDate(e.d) + "</b>" + okSets(e).map(fmtSet).join(" · ") + "</div>").join("") + "</div>" +
+      (best ? "<div class='pr'>🏆 Heaviest: " + best.w + " lb × " + best.r + " (" + fmtDate(best.d) + ")</div>" : "");
+  } else h += "<div class='lbl'>YOUR HISTORY</div><p class='fhint'>Not logged yet. Log it from the Workout tab.</p>";
+  return h;
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-xgroup],[data-xback],[data-xsaved],[data-xfilter],[data-xequip],[data-xopen],[data-xsave],#xview [data-fsheetclose]");
+  if (!t) return;
+  if (t.dataset.xgroup) { libGroup = t.dataset.xgroup; libQ = ""; window.scrollTo(0, 0); }
+  else if (t.dataset.xback) { libGroup = null; libSavedOnly = false; window.scrollTo(0, 0); }
+  else if (t.dataset.xsaved) { libSavedOnly = !libSavedOnly; libGroup = null; }
+  else if (t.dataset.xfilter) { libShowFilter = !libShowFilter; if (!libShowFilter) libEquip = ""; }
+  else if (t.dataset.xequip != null) libEquip = t.dataset.xequip;
+  else if (t.dataset.xopen) libOpen = t.dataset.xopen;
+  else if (t.dataset.xsave) {
+    const n = t.dataset.xsave;
+    libSaved = libSaved.includes(n) ? libSaved.filter(x => x !== n) : libSaved.concat(n);
+    LS.set("lift5SavedEx", libSaved);
+  }
+  else if (t.dataset.fsheetclose) libOpen = null;
+  renderLib();
+});
+document.addEventListener("input", ev => {
+  if (ev.target.id !== "xq") return;
+  libQ = ev.target.value; renderLib();
+  const i = document.getElementById("xq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length);
 });
 
 /* ---------- Events ---------- */
