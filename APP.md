@@ -17,12 +17,24 @@ Modeled on samab1/big-gunz. Two programs, switched with the buttons at the top (
 - `VID` maps id → YouTube ID, embedded via youtube-nocookie iframe when the card is open. An exercise with no verified ID shows a YouTube search link (`.ytsearch`) instead.
 - Muscle map: `BODY` path data (MIT © 2022 ELABBASSI Hicham, react-native-body-highlighter — see THIRD_PARTY_LICENSES.txt), `SLUGMAP`, `bodyMap()`.
 
+## Food tab (`view` = "food", saved in `lift5View`)
+- Top buttons switch Workout (`#wview`) / Food (`#fview`, built by `renderFood()`).
+- Targets (`targets()`): Mifflin-St Jeor BMR × activity (1.375 / 1.55 / 1.725) + goal (0 / +250 / +400 / −500 cal), rounded to 10.
+  Protein 0.8 g per lb (inside the ISSN's 1.4–2.0 g/kg), fat 25% of calories, carbs = the rest. Own calorie/protein targets override.
+- Bodyweight: one entry per day; trend = this 7-day average minus the previous 7-day average; tip if under 0.25 or over 0.75 lb/week.
+- Search: USDA FoodData Central `/foods/search` (public domain; key in `lift5UsdaKey`, else `DEMO_KEY` = 50 lookups/day). Generic foods listed before branded. Values per 100 g; branded foods also get their serving size.
+- Barcodes: Open Food Facts `/api/v2/product/{code}.json` (ODbL; no key; 15 lookups/min). Typed number, or camera in the iPhone app.
+- Quick add: calories (+ optional protein/carbs/fat) per serving (`each: true`).
+- Recent foods (`lift5Foods`, newest first, max 60) for one-tap re-logging.
+
 ## Storage (localStorage, this phone only)
 - `lift5Logs`: { id: [{d:"YYYY-MM-DD", t:ms, s:[{w,r,ok}]}] } oldest first, max 60 sessions per exercise.
+- `lift5Food`: { "YYYY-MM-DD": [{i, n, m(meal), a(amount text), k, p, c, f, t, key}] }. `lift5Weights`: { date: lb }. `lift5Profile`: {sex, age, ft, inch, act, plus, kcal, protein}. `lift5Foods`: recent foods. `lift5UsdaKey`. `lift5View`.
+- Backups (v2) = { logs, food: {days, weights, profile, foods} }; restore adds missing food entries (by `i`) and weights.
 - `lift5Day`: last tab. `lift5LastBackup`: date of last manual backup. `lift5LastAuto`: date of last iPhone-app auto-save.
 - Backup = downloads a JSON file; Restore merges by date (newest edit wins).
 - Reminder banner (`#bkwarn`) shows when there are logs, no recent auto-save, and no manual backup in 7+ days.
-- iPhone app bridge (`window.webkit.messageHandlers.lift`): page sends `autosave` (debounced, after every log change), `ready` (on load, `empty` = no logs) and `backup` (share sheet). App calls `window.liftAutosaved()` and `window.liftRestore(json)`.
+- iPhone app bridge (`window.webkit.messageHandlers.lift`): page sends `autosave` (debounced, after every log change), `ready` (on load, `empty` = no workout or food logs), `backup` (share sheet) and `scan` (camera). App calls `window.liftAutosaved()`, `window.liftRestore(json)` and `window.liftBarcode(code|null)`, and sets `window.liftCanScan = true` (builds with the scanner) so the page shows the Scan button.
 
 ## Videos
 Every ID was verified with `https://noembed.com/embed?url=https://www.youtube.com/watch?v=<ID>` (real channel + embeddable). Verify any new ID the same way before shipping.
@@ -77,6 +89,7 @@ Classic Split reuses the IDs above for the same lifts (Wide-Grip Lat Pulldown us
   External links open in Safari/YouTube. Pull-to-refresh reloads.
 - Backup bridge: `backup()` in the page posts `{type:"backup", name, json}` to `window.webkit.messageHandlers.lift`;
   Swift writes a temp file and shows the share sheet. In Safari it falls back to a normal download.
+- Barcode scanner: VisionKit `DataScannerViewController` (EAN-13/8, UPC-E, Code 128), opened on the `scan` message. Camera permission text = `INFOPLIST_KEY_NSCameraUsageDescription` in the project. Needs a rebuild from Xcode.
 - Bundle ID `com.ahmedbalani.lift`, free Personal Team signing (reinstall every 7 days). Steps in `iOS/README.md`.
 - Keep `iOS/Lift/index.html` in sync with `index.html` when rebuilding.
 
@@ -85,7 +98,7 @@ Classic Split reuses the IDs above for the same lifts (Wide-Grip Lat Pulldown us
 - `npm test` serves the folder on :8080 and runs `tests/app.spec.js` on an iPhone 15 screen in Safari (WebKit) and Chrome.
 - `npm run test:live` runs the same tests against https://ahmedbalani.github.io/ahmed/.
 - `npm run report` opens the last HTML report (screenshots + traces of failures).
-- Covers: program switch (Classic Split days, separate logs, remembered), backup reminder, iPhone-app auto-save/restore bridge, offline copy (`iOS/Lift/index.html`) identical to `index.html`, 5 tabs load, no JS errors, every exercise 4 sets, every My 5-Day Plan exercise has a video, every card opens with 4 set rows/muscle map/video, logging + rest timer + reload persistence, add-weight tip, timer buttons, backup download, no sideways scroll.
+- Covers: Food tab (targets math, USDA search + serving units, barcode lookup, quick add, past days, backups, Scan button bridge; food APIs are mocked), program switch (Classic Split days, separate logs, remembered), backup reminder, iPhone-app auto-save/restore bridge, offline copy (`iOS/Lift/index.html`) identical to `index.html`, 5 tabs load, no JS errors, every exercise 4 sets, every My 5-Day Plan exercise has a video, every card opens with 4 set rows/muscle map/video, logging + rest timer + reload persistence, add-weight tip, timer buttons, backup download, no sideways scroll.
 - GitHub Actions (`.github/workflows/tests.yml`) runs them on every push to `main`, and every Monday also against the live site.
 - `package.json`, `tests/`, `.github/` are dev-only; the app is still just `index.html`.
 
@@ -96,3 +109,4 @@ Classic Split reuses the IDs above for the same lifts (Wide-Grip Lat Pulldown us
 - **2026-11-23** — Added Playwright tests + GitHub Actions. Fixed a bug they found: `pendingRender` was never declared, so leaving a weight/reps box threw an error every time. Footer stamp 2026-11-23. Synced the offline copy in `iOS/Lift/index.html`.
 - **2026-11-23b** — Backup reminder banner after 7 days. iPhone app: auto-backup to Files → On My iPhone → Lift → Lift backups (latest + one per day, 30 days), auto-restore when storage is empty, offline copy refreshed from the live site on every load. Xcode 'recommended settings' applied (deployment target now Xcode's recommended; Personal Team saved in project). Test that `iOS/Lift/index.html` matches `index.html`.
 - **2026-11-30** — Added the **Classic Split** (chest/back/shoulders/legs/arms, every exercise 4 sets) as a second program with a switch at the top; My 5-Day Plan and its logs are unchanged. Exercises without a verified video show a YouTube search link. Tests cover both programs. Footer stamp 2026-11-30. Synced `iOS/Lift/index.html`.
+- **2026-11-30b** — Food tab: calorie/protein/carb/fat targets, USDA food search, barcode lookup (typed or camera), quick add, recent foods, meals, past days, bodyweight trend with lean-bulk tips. Food data goes into backups (v2). iPhone app: camera barcode scanner + camera permission (rebuild needed). Footer stamp 2026-11-30b. Synced `iOS/Lift/index.html`.

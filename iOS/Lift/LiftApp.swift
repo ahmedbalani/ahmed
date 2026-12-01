@@ -1,6 +1,8 @@
 import SwiftUI
 import WebKit
 import UIKit
+import VisionKit
+import Vision
 
 // The app shows the live site, so changes pushed to GitHub show up without rebuilding.
 // Every time the live site loads, the app saves a copy of it. With no internet it shows that saved
@@ -10,6 +12,9 @@ import UIKit
 // Automatic backup: after every change the page sends its logs here and they're written to
 // Files → On My iPhone → Lift → "Lift backups". If the app's storage is ever empty on launch,
 // the newest automatic backup is put back.
+//
+// Barcode scanning: the Food tab's "Scan" button asks the app to open Apple's built-in scanner
+// (VisionKit). The barcode number is sent back to the page with window.liftBarcode(code).
 let siteURL = URL(string: "https://ahmedbalani.github.io/ahmed/")!
 let fm = FileManager.default
 let documentsDir = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -41,6 +46,10 @@ struct WebAppView: UIViewRepresentable {
         config.allowsInlineMediaPlayback = true              // videos play inside the card
         config.mediaTypesRequiringUserActionForPlayback = []
         config.userContentController.add(context.coordinator, name: "lift")  // backup bridge
+        if DataScannerViewController.isSupported {           // tells the page it can show the Scan button
+            config.userContentController.addUserScript(WKUserScript(source: "window.liftCanScan = true;",
+                                                                    injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
 
         let web = WKWebView(frame: .zero, configuration: config)
         web.isOpaque = false
@@ -62,7 +71,7 @@ struct WebAppView: UIViewRepresentable {
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
     @MainActor
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, DataScannerViewControllerDelegate {
         weak var webView: WKWebView?
         private var usingBundled = false
 
@@ -144,6 +153,7 @@ struct WebAppView: UIViewRepresentable {
             case "backup": shareBackup(body)
             case "autosave": autosave(body)
             case "ready": if body["empty"] as? Bool == true { restoreIfNeeded() }
+            case "scan": startScan()
             default: break
             }
         }
@@ -178,14 +188,51 @@ struct WebAppView: UIViewRepresentable {
             let file = FileManager.default.temporaryDirectory.appendingPathComponent(name)
             do { try json.write(to: file, atomically: true, encoding: .utf8) } catch { return }
 
-            guard let root = UIApplication.shared.connectedScenes
-                .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
-                .first?.rootViewController else { return }
-            var top = root
-            while let presented = top.presentedViewController { top = presented }
+            guard let top = topController() else { return }
             let share = UIActivityViewController(activityItems: [file], applicationActivities: nil)
             share.popoverPresentationController?.sourceView = top.view
             top.present(share, animated: true)
+        }
+
+        private func topController() -> UIViewController? {
+            guard let root = UIApplication.shared.connectedScenes
+                .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
+                .first?.rootViewController else { return nil }
+            var top = root
+            while let presented = top.presentedViewController { top = presented }
+            return top
+        }
+
+        // "Scan" in the Food tab → Apple's camera barcode scanner.
+        private func startScan() {
+            guard DataScannerViewController.isSupported, DataScannerViewController.isAvailable else {
+                // No camera access (turn it on in Settings → Lift → Camera) or the phone can't scan.
+                webView?.evaluateJavaScript("window.liftBarcode && window.liftBarcode(null)")
+                return
+            }
+            let scanner = DataScannerViewController(
+                recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8, .upce, .code128])],
+                qualityLevel: .balanced, recognizesMultipleItems: false,
+                isHighFrameRateTrackingEnabled: false, isHighlightingEnabled: true)
+            scanner.delegate = self
+            scanner.navigationItem.title = "Scan a food barcode"
+            let nav = UINavigationController(rootViewController: scanner)
+            scanner.navigationItem.leftBarButtonItem = UIBarButtonItem(
+                systemItem: .cancel, primaryAction: UIAction { [weak nav] _ in nav?.dismiss(animated: true) })
+            topController()?.present(nav, animated: true) { try? scanner.startScanning() }
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem],
+                         allItems: [RecognizedItem]) {
+            for item in addedItems {
+                if case .barcode(let code) = item, let value = code.payloadStringValue {
+                    dataScanner.stopScanning()
+                    dataScanner.dismiss(animated: true)
+                    webView?.callAsyncJavaScript("window.liftBarcode && window.liftBarcode(c)",
+                                                 arguments: ["c": value], in: nil, in: .page, completionHandler: nil)
+                    return
+                }
+            }
         }
     }
 }

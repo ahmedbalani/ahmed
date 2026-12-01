@@ -218,3 +218,127 @@ test('switching to the Classic Split shows its 5 muscle-group days and is rememb
   await expect(page.locator('#tabs .tab.on')).toHaveAttribute('data-day', 'push');
   await expect(page.locator('.prog')).toContainText('0 / 28 sets today');
 });
+
+test.describe('food', () => {
+  const USDA = { foods: [
+    { fdcId: 171477, description: 'Chicken, broilers or fryers, breast, meat only, cooked, roasted', dataType: 'SR Legacy',
+      foodNutrients: [{ nutrientId: 1008, value: 165 }, { nutrientId: 1003, value: 31.02 }, { nutrientId: 1004, value: 3.57 }, { nutrientId: 1005, value: 0 }] },
+    { fdcId: 999, description: 'GRILLED CHICKEN STRIPS', dataType: 'Branded', brandOwner: 'ACME FOODS', servingSize: 84, servingSizeUnit: 'GRM', householdServingFullText: '3 oz',
+      foodNutrients: [{ nutrientId: 1008, value: 130 }, { nutrientId: 1003, value: 23 }, { nutrientId: 1004, value: 3 }, { nutrientId: 1005, value: 2 }] },
+  ] };
+  const OFF = { status: 1, product: { code: '0123456789012', product_name: 'Greek Yogurt', brands: 'Fage,Other',
+    serving_size: '170 g', serving_quantity: 170, nutriments: { 'energy-kcal_100g': 59, proteins_100g: 10.3, carbohydrates_100g: 3.6, fat_100g: 0.4 } } };
+
+  test.beforeEach(async ({ page }) => {
+    await page.route(/api\.nal\.usda\.gov/, r => r.fulfill({ json: USDA }));
+    await page.route(/openfoodfacts\.org/, r => r.fulfill({ json: r.request().url().includes('0123456789012') ? OFF : { status: 0 } }));
+    await page.locator('[data-view="food"]').click();
+  });
+
+  test('targets come from height, age and weight', async ({ page }) => {
+    await expect(page.locator('#fview')).toContainText('Set your height, age and weight');
+    await page.locator('#fw').fill('180');
+    await page.locator('[data-fform=weight] button').click();
+    const f = page.locator('[data-fform=prof]');
+    await f.locator('[name=age]').fill('30');
+    await f.locator('[name=ft]').fill('5');
+    await f.locator('[name=inch]').fill('10');
+    await f.locator('button').click();
+    // Mifflin-St Jeor: 10*81.65 + 6.25*177.8 - 150 + 5 = 1782 → ×1.55 ≈ 2760, +400 = 3160; protein 0.8×180 = 144
+    await expect(page.locator('#fview')).toContainText('3160 cal');
+    await expect(page.locator('#fview')).toContainText('144 g protein');
+    await expect(page.locator('#fview .mac').first()).toContainText('0 / 3160 cal');
+    await page.reload();
+    await expect(page.locator('#fview')).toBeVisible();      // remembers the Food tab
+    await expect(page.locator('#fview .mac').first()).toContainText('/ 3160 cal');
+  });
+
+  test('search, add 150 g, survives reload, then delete', async ({ page }) => {
+    await page.locator('#fq').fill('chicken breast');
+    await page.locator('[data-fform=search] button').click();
+    await expect(page.locator('[data-fpick]')).toHaveCount(2);
+    await expect(page.locator('[data-fpick]').first()).toContainText('Chicken, broilers');   // generic food listed before brands
+    await page.locator('[data-fpick]').first().click();
+    await page.locator('#famt').fill('150');
+    await expect(page.locator('#ftot')).toContainText('248 cal · 46.5 g protein');
+    await page.locator('[data-fadd]').click();
+    await expect(page.locator('#fview .mac').first()).toContainText('248');
+    await page.reload();
+    await expect(page.locator('.fe')).toHaveCount(1);
+    await expect(page.locator('.fe')).toContainText('150 g · 248 cal');
+    await expect(page.locator('[data-frecent]')).toHaveCount(1);                            // shows in Recent
+    await page.locator('[data-fdel]').click();
+    await expect(page.locator('.fe')).toHaveCount(0);
+  });
+
+  test('branded food can be added by serving', async ({ page }) => {
+    await page.locator('#fq').fill('chicken strips');
+    await page.locator('[data-fform=search] button').click();
+    await page.locator('[data-fpick]').nth(1).click();
+    await expect(page.locator('#funit')).toHaveValue('serving');
+    await page.locator('#famt').fill('2');
+    await expect(page.locator('#ftot')).toContainText('218 cal');   // 2 × 84 g × 1.30
+  });
+
+  test('barcode lookup by number', async ({ page }) => {
+    await page.locator('#fcode').fill('0123456789012');
+    await page.locator('[data-fform=code] button').click();
+    await expect(page.locator('.fpick')).toContainText('Greek Yogurt · Fage');
+    await expect(page.locator('#ftot')).toContainText('100 cal · 17.5 g protein');      // 1 × 170 g
+    await page.locator('[data-fadd]').click();
+    await expect(page.locator('.fe')).toContainText('Greek Yogurt');
+    await page.locator('#fcode').fill('11112222');
+    await page.locator('[data-fform=code] button').click();
+    await expect(page.locator('.fmsg')).toContainText("isn't in the food database");
+  });
+
+  test('quick add', async ({ page }) => {
+    const q = page.locator('[data-fform=quick]');
+    await q.locator('[name=n]').fill('Protein shake');
+    await q.locator('[name=k]').fill('160');
+    await q.locator('[name=p]').fill('30');
+    await q.locator('button').click();
+    await expect(page.locator('.fe')).toContainText('Protein shake');
+    await expect(page.locator('#fview .mac').nth(1)).toContainText('30');
+  });
+
+  test('previous days can be viewed and logged', async ({ page }) => {
+    await page.locator('[data-fday="-1"]').click();
+    await expect(page.locator('.fdate b')).not.toHaveText('Today');
+    const q = page.locator('[data-fform=quick]');
+    await q.locator('[name=k]').fill('500');
+    await q.locator('button').click();
+    await page.locator('[data-fday="1"]').click();
+    await expect(page.locator('.fdate b')).toHaveText('Today');
+    await expect(page.locator('.fe')).toHaveCount(0);
+  });
+
+  test('food goes into backups', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit handles file downloads differently');
+    const q = page.locator('[data-fform=quick]');
+    await q.locator('[name=n]').fill('Oats');
+    await q.locator('[name=k]').fill('300');
+    await q.locator('button').click();
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#bkbtn').click()]);
+    const data = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
+    expect(JSON.stringify(data.food.days)).toContain('Oats');
+  });
+
+  test('camera Scan button only in the new iPhone app, and its result is looked up', async ({ page }) => {
+    await expect(page.locator('[data-fscan]')).toHaveCount(0);
+    await page.addInitScript(() => {
+      window.liftCanScan = true;
+      window.webkit = { messageHandlers: { lift: { postMessage: m => { if (m.type === 'scan') setTimeout(() => window.liftBarcode('0123456789012'), 0); } } } };
+    });
+    await page.reload();
+    await page.locator('[data-fscan]').click();
+    await expect(page.locator('.fpick')).toContainText('Greek Yogurt');
+  });
+
+  test('food tab fits an iPhone screen', async ({ page }) => {
+    await page.locator('#fq').fill('chicken');
+    await page.locator('[data-fform=search] button').click();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+});

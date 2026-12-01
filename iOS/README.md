@@ -16,6 +16,11 @@ If there's no internet, it uses a copy of the app saved inside it.
 7. The first time, the phone will block the app. Go to **Settings → General → VPN & Device Management**,
    tap your Apple ID, and tap **Trust**. Then open **Lift** from your home screen.
 
+## Camera barcode scanning
+The **📷 Scan** button in the Food tab needs the app version from 30 Nov 2026 or later. Pull the latest files
+(Xcode **Integrate → Pull**, or download the ZIP again), then press **▶ Run** once. The first scan asks for camera access: tap **Allow**.
+If you said no by mistake: **Settings → Lift → Camera → On**.
+
 ## Every 7 days
 With a free Apple ID the app stops opening after 7 days. Plug the phone in, open the project, press **▶ Run** again.
 Your logs stay as long as you **don't delete the app**.
