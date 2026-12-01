@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#12151b">
 <title>Ahmed's 5-Day Lift</title>
 <style>
-:root{--bg:#12151b;--card:#1c2027;--card2:#232832;--line:#2c323d;--txt:#e9ecf1;--dim:#9aa3b2;--faint:#5f6878;--acc:#ffb84d;--acc2:#9c7a3c;--ok:#5fd38d;--bad:#ff7a7a}
+:root{--bg:#12151b;--card:#1c2027;--card2:#232832;--line:#2c323d;--txt:#e9ecf1;--dim:#9aa3b2;--faint:#5f6878;--acc:#4da3ff;--acc2:#2f6fb5;--ok:#5fd38d;--bad:#ff7a7a}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 body{padding:0 0 110px}
@@ -22,7 +22,7 @@ header h1 span{color:var(--acc)}
 .sched div b{display:block;font-size:.62rem;font-weight:600;color:#4b5363}
 .views{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
 .vw{background:var(--card);border:1px solid var(--line);color:var(--dim);border-radius:12px;padding:10px 0;font:600 .95rem/1.2 inherit;cursor:pointer}
-.vw.on{background:var(--acc);border-color:var(--acc);color:#1a1405}
+.vw.on{background:var(--acc);border-color:var(--acc);color:#04121f}
 [hidden]{display:none!important}
 .fdate{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
 .fdate b{font-size:1.1rem}
@@ -39,7 +39,7 @@ header h1 span{color:var(--acc)}
 .mac2 .mt{flex-direction:column;gap:0}.mac2 .mt span{text-align:left;font-size:.75rem}
 .frow{display:flex;gap:6px;margin-top:8px}
 .frow input,.frow select,.fquick input,.fset input,.fset select,.fq4 input,.fq4 select{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font-size:16px;width:100%}
-.frow button,.fquick button,.fset button{background:var(--acc);color:#1a1405;border:0;border-radius:10px;padding:0 14px;font-weight:600;font-size:.9rem;cursor:pointer;white-space:nowrap;min-height:42px}
+.frow button,.fquick button,.fset button{background:var(--acc);color:#04121f;border:0;border-radius:10px;padding:0 14px;font-weight:600;font-size:.9rem;cursor:pointer;white-space:nowrap;min-height:42px}
 .frow button.ghost{background:var(--card2);color:var(--dim);border:1px solid var(--line)}
 .frow button.scan{background:var(--card2);color:var(--acc);border:1px solid var(--acc)}
 .fquick input[name=n]{margin-top:8px}
@@ -48,7 +48,7 @@ header h1 span{color:var(--acc)}
 .fset label{margin-top:8px}.fset button{margin-top:10px;width:100%}
 .fhint{color:var(--dim);font-size:.82rem;margin:8px 0 0}
 .fmsg{color:var(--acc);font-size:.85rem;margin:8px 0 0}
-.ftip{font-size:.82rem;margin:6px 0 0;padding:8px 10px;border-left:3px solid var(--acc);background:#2a2416;border-radius:6px}
+.ftip{font-size:.82rem;margin:6px 0 0;padding:8px 10px;border-left:3px solid var(--acc);background:#12243a;border-radius:6px}
 .fsrc{color:var(--faint);font-size:.7rem;margin:10px 0 0}
 .fres{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .fres button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font:inherit}
@@ -68,7 +68,7 @@ header h1 span{color:var(--acc)}
 .ytsearch{display:block;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--acc);font-weight:600;font-size:.9rem;text-decoration:none;margin-top:4px}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tab{background:var(--card);border:1px solid var(--line);color:var(--dim);border-radius:12px;padding:10px 0;font-size:.9rem;font-weight:600;cursor:pointer}
-.tab.on{background:var(--acc);border-color:var(--acc);color:#1a1405}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#04121f}
 .daynote{margin:14px 2px 6px}
 .daynote h2{margin:0;font-size:1.15rem}
 .daynote p{margin:4px 0 0;color:var(--dim);font-size:.88rem}
@@ -89,7 +89,7 @@ header h1 span{color:var(--acc)}
 .cue{margin:12px 0 4px;color:var(--txt);font-size:.92rem}
 .lbl{font-size:.7rem;letter-spacing:1px;color:var(--acc);font-weight:700;margin:16px 0 6px}
 .last{font-size:.86rem;color:var(--dim)}
-.tip{margin-top:6px;font-size:.86rem;background:#2a2416;border-left:3px solid var(--acc);padding:7px 10px;border-radius:6px}
+.tip{margin-top:6px;font-size:.86rem;background:#12243a;border-left:3px solid var(--acc);padding:7px 10px;border-radius:6px}
 .sets{margin-top:10px}
 .set{display:grid;grid-template-columns:44px 1fr 18px 1fr 48px;gap:8px;align-items:center;margin-bottom:8px}
 .set .sn{font-size:.8rem;color:var(--faint)}
@@ -109,8 +109,8 @@ header h1 span{color:var(--acc)}
 .bodymap figcaption{font-size:.62rem;color:var(--faint);letter-spacing:1px;margin-top:2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{font-size:.75rem;padding:3px 9px;border-radius:20px}
-.chip.p{background:var(--acc);color:#1a1405;font-weight:600}
-.chip.s{background:#3a3020;color:#d9b77a}
+.chip.p{background:var(--acc);color:#04121f;font-weight:600}
+.chip.s{background:#16304d;color:#8fc4ff}
 .feel{font-size:.88rem;color:var(--dim);margin-top:8px}
 .video{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;margin-top:4px}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -141,10 +141,10 @@ summary{cursor:pointer;color:var(--dim);font-size:.86rem}
 #timer .tt b{font-size:1.6rem;font-variant-numeric:tabular-nums}
 #timer.go{background:#1f4d33ee}
 #timer button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font-size:.9rem;cursor:pointer}
-#bkwarn{display:none;margin:12px 0 0;background:#3a2c12;border:1px solid var(--acc2);border-radius:12px;padding:10px 12px;font-size:.85rem;align-items:center;gap:10px}
+#bkwarn{display:none;margin:12px 0 0;background:#102a45;border:1px solid var(--acc2);border-radius:12px;padding:10px 12px;font-size:.85rem;align-items:center;gap:10px}
 #bkwarn.show{display:flex}
 #bkwarn span{flex:1}
-#bkwarn button{background:var(--acc);color:#1a1300;border:0;border-radius:9px;padding:8px 12px;font-weight:600;font-size:.85rem;cursor:pointer}
+#bkwarn button{background:var(--acc);color:#04121f;border:0;border-radius:9px;padding:8px 12px;font-weight:600;font-size:.85rem;cursor:pointer}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:8px 14px;border-radius:20px;font-size:.85rem;display:none;z-index:9}
 </style>
 </head>
@@ -179,7 +179,7 @@ summary{cursor:pointer;color:var(--dim);font-size:.86rem}
   <p id="bkinfo"></p>
   <div class="row"><button id="bkbtn">Save backup</button><label>Restore<input type="file" id="rsfile" accept=".json,application/json"></label></div>
 </div>
-<div class="foot">updated 2026-11-30b<br>Muscle diagrams adapted from react-native-body-highlighter<br>MIT License © 2022 ELABBASSI Hicham</div>
+<div class="foot">updated 2026-11-30c<br>Muscle diagrams adapted from react-native-body-highlighter<br>MIT License © 2022 ELABBASSI Hicham</div>
 </div>
 <div id="timer"><div class="tt"><small id="tlabel">Rest</small><b id="tclock">0:00</b></div><button id="tplus">+30s</button><button id="tskip">Done</button></div>
 <div id="toast"></div>
@@ -200,7 +200,7 @@ const SLUGMAP = {
   quads: ["quadriceps"], adductors: ["adductors"], calves: ["calves"]
 };
 function bodyMap(primary, secondary) {
-  const P = "#ffb84d", S = "#9c7a3c", N = "#2f3540", ST = "#1c2027";
+  const P = "#4da3ff", S = "#2f6fb5", N = "#2f3540", ST = "#1c2027";
   const set = keys => { const s = new Set(); keys.forEach(k => (SLUGMAP[k] || []).forEach(x => s.add(x))); return s; };
   const ps = set(primary), ss = set(secondary);
   const fig = side => {
