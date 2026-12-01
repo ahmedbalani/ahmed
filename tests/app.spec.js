@@ -427,7 +427,7 @@ test.describe('exercises library', () => {
 
   test('muscle-group cards with highlighted figures', async ({ page }) => {
     await expect(page.locator('.xhead h2')).toHaveText('Exercises');
-    await expect(page.locator('.xcard b')).toHaveText(['Chest', 'Back', 'Legs', 'Glutes', 'Deltoids', 'Biceps', 'Triceps', 'Forearm', 'Abs']);
+    await expect(page.locator('.xcard b')).toHaveText(['Chest', 'Back', 'Legs', 'Glutes', 'Deltoids', 'Biceps', 'Triceps', 'Forearm', 'Abs', 'Stretching']);
     for (const c of await page.locator('.xcard').all()) await expect(c.locator('.mhl').first()).toBeAttached();
   });
 
@@ -476,5 +476,30 @@ test.describe('exercises library', () => {
   test('library fits an iPhone screen', async ({ page }) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  test('Stretching: 46 stretches with pictures, detail, done today', async ({ page }) => {
+    await expect(page.locator('[data-xgroup="stretch"]')).toContainText('46 stretches');
+    await page.locator('[data-xgroup="stretch"]').click();
+    await expect(page.locator('.xhead h2')).toHaveText('Stretching');
+    await expect(page.locator('.xrow.xs')).toHaveCount(46);
+    await expect(page.locator('.xrow.xs').first()).toContainText('Abs and lumbar area muscle stretch');
+    for (const th of await page.locator('.xrow.xs .thumb').all()) await expect(th.locator('.mhl').first()).toBeAttached();
+    await page.locator('.xrow', { hasText: 'Pigeon stretch' }).click();
+    await expect(page.locator('.sheet')).toContainText('Hold 45 s · each side');
+    await expect(page.locator('.sheet .chip.p')).toHaveText(['Glutes']);
+    await page.locator('[data-xdone]').click();
+    await expect(page.locator('[data-xdone]')).toHaveText('✓ Done today');
+    await page.locator('.shh [data-fsheetclose]').click();
+    await expect(page.locator('.xrow', { hasText: 'Pigeon stretch' })).toContainText('Done today');
+  });
+
+  test('stretch filter and search', async ({ page }) => {
+    await page.locator('[data-xfilter]').click();
+    await page.locator('[data-xequip="Stretch"]').click();
+    await expect(page.locator('.xrow')).toHaveCount(46);
+    await page.locator('[data-xequip=""]').click();
+    await page.locator('#xq').fill('neck');
+    await expect(page.locator('.xrow')).toHaveCount(2);
   });
 });

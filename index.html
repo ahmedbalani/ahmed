@@ -164,6 +164,10 @@ body.noscroll{overflow:hidden}
 .xrow{display:flex;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);text-align:left;padding:13px 16px;cursor:pointer;font:inherit}
 .xrow:last-child{border-bottom:0}
 .xrow div{flex:1;min-width:0}.xrow b{display:block;font-size:1rem;font-weight:600}.xrow small{color:var(--dim);font-size:.8rem}
+.xrow.xs{padding:8px 12px 8px 6px;gap:12px}
+.thumb{width:60px;height:102px;flex:none;background:#11223a;border-radius:10px}
+.thumb .mgr{fill:#a3a8b0;stroke:#3a3f47;stroke-width:4}.thumb .mhl{fill:#d9603f;stroke:#7a2a17;stroke-width:4}
+.xs b{font-size:.98rem}
 .xempty{text-align:center;margin-top:30px}
 .xmeta{display:flex;justify-content:space-between;color:var(--dim);font-size:.85rem;margin:10px 0 6px}
 .xsave{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 14px;font:600 .85rem inherit;cursor:pointer;margin-bottom:6px}
@@ -287,7 +291,7 @@ summary{cursor:pointer;color:var(--dim);font-size:.86rem}
   <p id="bkinfo"></p>
   <div class="row"><button id="bkbtn">Save backup</button><label>Restore<input type="file" id="rsfile" accept=".json,application/json"></label></div>
 </div>
-<div class="foot">updated 2026-11-30f<br>Muscle diagrams adapted from react-native-body-highlighter<br>MIT License © 2022 ELABBASSI Hicham</div>
+<div class="foot">updated 2026-11-30g<br>Muscle diagrams adapted from react-native-body-highlighter<br>MIT License © 2022 ELABBASSI Hicham</div>
 </div>
 <div id="timer"><div class="tt"><small id="tlabel">Rest</small><b id="tclock">0:00</b></div><button id="tplus">+30s</button><button id="tskip">Done</button></div>
 <div id="toast"></div>
@@ -305,13 +309,13 @@ const MNAME = {
   chest: "Chest", shoulders: "Shoulders", reardelts: "Rear delts", biceps: "Biceps", triceps: "Triceps",
   forearms: "Forearms / grip", abs: "Core", traps: "Traps", lats: "Lats", upperback: "Upper back",
   lowerback: "Lower back", glutes: "Glutes", hamstrings: "Hamstrings", quads: "Quads",
-  adductors: "Inner thighs", calves: "Calves"
+  adductors: "Inner thighs", calves: "Calves", neck: "Neck"
 };
 const SLUGMAP = {
   chest: ["chest"], shoulders: ["deltoids"], reardelts: ["deltoids"], biceps: ["biceps"], triceps: ["triceps"],
   forearms: ["forearm"], abs: ["abs", "obliques"], traps: ["trapezius"], lats: ["upper-back"],
   upperback: ["upper-back"], lowerback: ["lower-back"], glutes: ["gluteal"], hamstrings: ["hamstring"],
-  quads: ["quadriceps"], adductors: ["adductors"], calves: ["calves"]
+  quads: ["quadriceps"], adductors: ["adductors"], calves: ["calves"], neck: ["neck"]
 };
 function bodyMap(primary, secondary) {
   const P = "#4da3ff", S = "#2f6fb5", N = "#2f3540", ST = "#1c2027";
@@ -1170,6 +1174,74 @@ document.addEventListener("submit", ev => {
   }
 });
 
+/* ---------- Stretches (own instructions; figures from the MIT body diagram) ---------- */
+// S(name, hold, perSide, primary, secondary, how, feel)
+const S = (name, hold, side, primary, secondary, cue, feel) => ({ name, hold, side, primary, secondary, cue, feel, stretch: true });
+const STRETCHES = [
+  S("Abs and lumbar area muscle stretch", "30 s", 0, ["abs", "lowerback"], [], "Lie face down, hands under your shoulders. Press your chest up while your hips stay on the floor. Look ahead and breathe.", "a stretch down your abs and a gentle bend in your lower back"),
+  S("Against wall chest stretch", "30 s", 1, ["chest", "shoulders"], ["biceps"], "Put your forearm on a wall at shoulder height, elbow bent 90°. Step through and turn your body away from the wall.", "across your chest and the front of your shoulder"),
+  S("Back of the thigh stretch", "30 s", 0, ["hamstrings"], ["lowerback", "calves"], "Sit with your legs straight. Hinge forward from your hips with a long back and reach for your shins or toes.", "the back of your thighs"),
+  S("Body weight wrist extensor stretch", "20 s", 0, ["forearms"], [], "Kneel on all fours and put the backs of your hands on the floor, fingers pointing toward your knees. Lean back gently.", "the top of your forearms"),
+  S("Butterfly stretch", "30 s", 0, ["adductors"], ["glutes"], "Sit tall with the soles of your feet together and heels close to you. Hold your feet and let your knees drop toward the floor.", "your inner thighs"),
+  S("Calves stretch against the wall", "30 s", 1, ["calves"], [], "Hands on a wall, one leg stepped back with the heel down and knee straight. Lean in until you feel the calf.", "the calf of your back leg"),
+  S("Cat-cow pose", "8 slow reps", 0, ["lowerback", "upperback"], ["abs", "neck"], "On all fours, round your back up and tuck your chin (cat), then drop your belly and lift your chest (cow). Move with your breath.", "your whole spine loosening up"),
+  S("Chest and back muscles stretch", "30 s", 0, ["lats", "chest"], ["shoulders", "upperback"], "Hands on a bench or table, step back and hinge until your arms and back make a line. Let your chest sink down.", "your lats, chest and under your arms"),
+  S("Chest muscles stretch", "30 s", 0, ["chest"], ["shoulders", "biceps"], "Stand tall with your arms out to the sides at shoulder height, palms forward. Pull your arms back and open your chest.", "across your chest"),
+  S("Child's pose stretch", "45 s", 0, ["lats", "lowerback"], ["glutes", "shoulders"], "Kneel, sit back on your heels and reach your arms far forward on the floor. Let your chest sink and breathe slowly.", "your lats and lower back"),
+  S("Deltoids stretch", "30 s", 1, ["reardelts", "shoulders"], ["upperback"], "Bring one straight arm across your chest. Use your other arm to pull it in just above the elbow.", "the back of your shoulder"),
+  S("Frog stretch", "45 s", 0, ["adductors"], ["glutes"], "On all fours, slide your knees wide apart with your ankles in line with your knees. Ease your hips back slowly.", "deep in your inner thighs"),
+  S("Frontal thigh stretch in a prone position", "30 s", 1, ["quads"], [], "Lie face down. Bend one knee, hold that ankle and pull your heel toward your glute. Keep your hips on the floor.", "the front of your thigh"),
+  S("Gluteus maximus stretch", "30 s", 1, ["glutes"], ["lowerback"], "Lie on your back and hug one knee toward the opposite shoulder.", "your glute"),
+  S("Hand and shoulder extensor stretch", "20 s", 1, ["forearms", "reardelts"], ["triceps"], "Arm straight in front, palm down. With your other hand, bend the wrist down and pull the arm across your body.", "the top of your forearm and the back of your shoulder"),
+  S("Inner thigh stretch", "30 s", 1, ["adductors"], ["hamstrings"], "Stand with your feet wide. Bend one knee and shift your hips toward it, keeping the other leg straight with toes up.", "the inner thigh of your straight leg"),
+  S("Latissimus dorsi back stretch", "30 s", 1, ["lats"], ["upperback", "shoulders"], "Hold a post at hip height with one hand. Sit your hips back and away so your side and back lengthen.", "the side of your back, under your armpit"),
+  S("Lotus pose raised arms stretch", "30 s", 0, ["lats", "shoulders"], ["abs"], "Sit cross-legged with a tall spine. Reach both arms straight overhead, fingers laced, palms up.", "your sides and shoulders"),
+  S("Low lunge with one arm raised", "30 s", 1, ["quads", "abs"], ["glutes"], "Back knee on the floor, front knee over the ankle. Tuck your hips under and reach the arm on the back-leg side up.", "the front of the hip and thigh of your back leg"),
+  S("Lying gluteal stretch", "30 s", 1, ["glutes"], ["lowerback"], "Lie on your back, cross one ankle over the other knee, then pull the bottom thigh toward your chest.", "the glute of the crossed leg"),
+  S("Lying upper back stretch with turn", "30 s", 1, ["upperback", "abs"], ["chest"], "Lie on your side with knees bent. Open your top arm behind you, turning your chest to the ceiling.", "your upper back and chest"),
+  S("Neck stretch", "20 s", 0, ["neck"], ["traps"], "Sit or stand tall. Slowly tuck your chin and let your head drop forward. Relax your shoulders.", "the back of your neck"),
+  S("Neck stretch side tilt", "20 s", 1, ["neck", "traps"], [], "Tilt your ear toward your shoulder and lightly pull with the same-side hand. Keep the other shoulder down.", "the side of your neck"),
+  S("Oblique muscle and latissimus dorsi side reach stretch", "30 s", 1, ["abs", "lats"], [], "Stand tall, reach one arm overhead and lean to the opposite side.", "your side, from hip to armpit"),
+  S("Oblique muscles and back stretch", "30 s", 1, ["abs", "lowerback"], ["glutes"], "Lie on your back with arms out. Drop both bent knees to one side and keep your shoulders down.", "your side and lower back"),
+  S("Overhead triceps stretch", "30 s", 1, ["triceps"], ["lats"], "Reach one arm overhead and bend the elbow so your hand drops behind your head. Gently push the elbow with your other hand.", "the back of your upper arm"),
+  S("Pigeon stretch", "45 s", 1, ["glutes"], ["quads", "adductors"], "Front shin across in front of you, back leg straight behind. Square your hips and lean forward over the front leg.", "the glute of your front leg"),
+  S("Quadriceps stretch", "30 s", 1, ["quads"], [], "Stand on one leg, hold the other ankle and pull your heel to your glute. Keep your knees together and hips forward.", "the front of your thigh"),
+  S("Seated shoulder flexor stretch", "30 s", 0, ["shoulders", "chest"], ["biceps"], "Sit with knees bent and hands on the floor behind you, fingers pointing back. Slide your hips forward.", "the front of your shoulders and chest"),
+  S("Seated side bend stretch", "30 s", 1, ["abs", "lats"], [], "Sit cross-legged. Reach one arm over your head and bend to the other side.", "your side"),
+  S("Seated single-leg hamstring stretch", "30 s", 1, ["hamstrings"], ["calves", "lowerback"], "Sit with one leg straight and the other foot against its thigh. Hinge forward over the straight leg.", "the back of your straight leg"),
+  S("Seated torso twist stretch", "30 s", 1, ["abs", "lowerback"], ["glutes"], "Sit with one leg straight and cross the other foot over it. Twist toward the bent knee, using your elbow against it.", "your sides and lower back"),
+  S("Shoulder girdle stretch", "30 s", 0, ["chest", "shoulders"], ["biceps"], "Clasp your hands behind your back, straighten your arms and lift them while squeezing your shoulder blades.", "the front of your shoulders and chest"),
+  S("Shoulder joint stretch", "30 s", 0, ["shoulders", "lats"], ["abs"], "Stand tall, lace your fingers and reach your arms straight overhead, palms up.", "your shoulders and sides"),
+  S("Shoulder stretch", "20 s", 1, ["shoulders", "triceps"], [], "Reach one hand down your back from above and the other up from below. Try to touch your fingers.", "the front and back of your shoulders"),
+  S("Spine extensor muscles stretch", "30 s", 0, ["lowerback"], ["hamstrings", "upperback"], "Stand, then slowly roll down one vertebra at a time, letting your head and arms hang. Keep your knees soft.", "along your spine"),
+  S("Standing arching back stretch", "20 s", 0, ["abs", "chest"], [], "Put your hands on your lower back and gently arch back, lifting your chest. Keep your hips over your feet.", "your abs and chest"),
+  S("Standing backbend stretch", "20 s", 0, ["abs"], ["chest", "quads"], "Reach your arms overhead and gently lean back, pushing your hips slightly forward. Only go as far as feels comfortable.", "the front of your body"),
+  S("Standing glute stretch", "30 s", 1, ["glutes"], [], "Stand on one leg, cross the other ankle over that knee and sit back like into a chair. Hold something for balance.", "the glute of the crossed leg"),
+  S("Standing hamstring stretch towards a straight leg", "30 s", 1, ["hamstrings"], ["calves"], "Step one heel forward with the toes up and leg straight. Bend the back knee and hinge forward with a flat back.", "the back of your front leg"),
+  S("Standing toe reach stretch", "30 s", 0, ["hamstrings"], ["lowerback", "calves"], "Feet together, hinge at the hips and reach toward your toes. Keep your knees soft and your neck relaxed.", "the backs of your legs"),
+  S("Trapezius stretch", "20 s", 1, ["traps", "neck"], [], "Tilt your head forward and to one side, looking toward your armpit. Gently press with your hand.", "the top of your shoulder into your neck"),
+  S("Wide-legged forward bend towards one leg", "30 s", 1, ["hamstrings", "adductors"], ["lowerback"], "Stand with your feet wide, turn your chest toward one leg and fold over it.", "the back and inside of that leg"),
+  S("Wide-legged seated forward lean", "45 s", 0, ["adductors", "hamstrings"], ["lowerback"], "Sit with your legs wide apart. Walk your hands forward with a long back.", "your inner thighs and hamstrings"),
+  S("Wrist extensor stretch", "20 s", 1, ["forearms"], [], "Arm straight in front, palm down. Gently bend the wrist down with your other hand.", "the top of your forearm"),
+  S("Wrist flexors stretch", "20 s", 1, ["forearms"], [], "Arm straight in front, palm up. Gently pull your fingers back toward you.", "the underside of your forearm")
+];
+const FRONT_ONLY = new Set(["chest", "abs", "biceps", "quads", "adductors", "shoulders"]);
+const BACK_ONLY = new Set(["lats", "upperback", "lowerback", "glutes", "hamstrings", "triceps", "reardelts", "traps"]);
+function stretchThumb(st) {
+  const f = st.primary.filter(k => FRONT_ONLY.has(k)).length, b = st.primary.filter(k => BACK_ONLY.has(k)).length;
+  const side = b > f ? "back" : "front", hl = new Set();
+  st.primary.forEach(k => (SLUGMAP[k] || []).forEach(x => hl.add(x)));
+  let paths = "";
+  for (const slug in BODY[side]) {
+    if (slug === "hair") continue;
+    for (const d of BODY[side][slug]) paths += "<path d='" + d + "' class='" + (hl.has(slug) ? "mhl" : "mgr") + "'/>";
+  }
+  const lower = st.primary.some(k => ["calves", "hamstrings", "quads", "adductors", "glutes"].includes(k)) && !st.primary.some(k => ["chest", "lats", "neck", "traps", "shoulders", "triceps", "forearms"].includes(k));
+  const x = side === "front" ? 127 : 851, y = lower ? 560 : 150;
+  return "<svg class='thumb' viewBox='" + x + " " + y + " 470 800' aria-hidden='true'>" + paths + "</svg>";
+}
+let stDone = LS.get("lift5Stretched", {});   // date -> [names]
+
 /* ---------- Exercises library (muscle-group cards, search, saved, equipment filter) ---------- */
 const GROUPS = [
   { k: "chest", t: "Chest", keys: ["chest"], side: "front", vb: "102 230 520 368", hl: ["chest"] },
@@ -1180,9 +1252,10 @@ const GROUPS = [
   { k: "biceps", t: "Biceps", keys: ["biceps"], side: "front", vb: "62 300 600 425", hl: ["biceps"] },
   { k: "triceps", t: "Triceps", keys: ["triceps"], side: "back", vb: "786 290 600 425", hl: ["triceps"] },
   { k: "forearm", t: "Forearm", keys: ["forearms"], side: "front", vb: "12 420 700 496", hl: ["forearm"] },
-  { k: "abs", t: "Abs", keys: ["abs"], side: "front", vb: "122 390 480 340", hl: ["abs", "obliques"] }
+  { k: "abs", t: "Abs", keys: ["abs"], side: "front", vb: "122 390 480 340", hl: ["abs", "obliques"] },
+  { k: "stretch", t: "Stretching", keys: [], side: "back", vb: "786 470 600 425", hl: ["hamstring", "gluteal", "lower-back"] }
 ];
-const EQUIP = ["Barbell", "Dumbbell", "Cable", "Machine", "Bodyweight"];
+const EQUIP = ["Barbell", "Dumbbell", "Cable", "Machine", "Bodyweight", "Stretch"];
 function equipOf(n) {
   n = n.toLowerCase();
   if (/dumbbell/.test(n)) return "Dumbbell";
@@ -1201,11 +1274,13 @@ const LIB = (() => {
     const prog = PLAN_DAYS.includes(d) ? "My plan" : "Classic";
     L.days.push(prog + " · " + d.t);
   }));
-  return [...m.values()].sort((a, b) => a.name < b.name ? -1 : 1);
+  STRETCHES.forEach(st => m.set(st.name, { name: st.name, ex: st, ids: [], days: [], equip: "Stretch", stretch: true }));
+  return [...m.values()].sort((a, b) => a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1);
 })();
 let libGroup = null, libQ = "", libSavedOnly = false, libShowFilter = false, libEquip = "", libOpen = null;
 let libSaved = LS.get("lift5SavedEx", []);
-const inGroup = (L, g) => L.ex.primary.some(k => g.keys.includes(k));
+const inGroup = (L, g) => g.k === "stretch" ? !!L.stretch : !L.stretch && L.ex.primary.some(k => g.keys.includes(k));
+const holdText = st => (/reps/.test(st.hold) ? st.hold : "Hold " + st.hold) + (st.side ? " · each side" : "");
 
 function figure(g) {
   const side = g.side, hl = new Set(g.hl);
@@ -1218,6 +1293,11 @@ function figure(g) {
   return "<svg class='fig' viewBox='" + g.vb + "' preserveAspectRatio='xMidYMid meet' aria-hidden='true'>" + paths + "</svg>";
 }
 function libRow(L) {
+  if (L.stretch) {
+    const done = (stDone[today()] || []).includes(L.name), saved = libSaved.includes(L.name);
+    return "<button class='xrow xs' data-xopen='" + esc(L.name) + "'>" + stretchThumb(L.ex) + "<div><b>" + esc(L.name) + "</b><small>" + holdText(L.ex) +
+      (done ? " · ✓ Done today" : "") + (saved ? " · ★ Saved" : "") + "</small></div>" + CHEV + "</button>";
+  }
   const reps = L.ex.lo === L.ex.hi ? L.ex.hi : L.ex.lo + "–" + L.ex.hi, saved = libSaved.includes(L.name);
   return "<button class='xrow' data-xopen='" + esc(L.name) + "'><div><b>" + esc(L.name) + "</b><small>" + L.ex.sets + " × " + reps + " · " + L.equip +
     (saved ? " · ★ Saved" : "") + "</small></div>" + CHEV + "</button>";
@@ -1240,7 +1320,7 @@ function renderLib() {
   if (showCards) {
     h += "<div class='xcards'>" + GROUPS.map(gr => {
       const n = LIB.filter(L => inGroup(L, gr)).length;
-      return "<button class='xcard' data-xgroup='" + gr.k + "'><span class='xt'><b>" + gr.t + "</b><small>" + n + " exercise" + (n === 1 ? "" : "s") + "</small></span>" + figure(gr) + "</button>";
+      return "<button class='xcard' data-xgroup='" + gr.k + "'><span class='xt'><b>" + gr.t + "</b><small>" + n + (gr.k === "stretch" ? " stretch" + (n === 1 ? "" : "es") : " exercise" + (n === 1 ? "" : "s")) + "</small></span>" + figure(gr) + "</button>";
     }).join("") + "</div>";
   } else {
     if (g) h += "<div class='xbanner'>" + figure(g) + "</div>";
@@ -1252,6 +1332,19 @@ function renderLib() {
   document.body.classList.toggle("noscroll", !!libOpen && view === "lib");
 }
 function libDetail(L) {
+  if (L.stretch) {
+    const st = L.ex, saved = libSaved.includes(L.name), done = (stDone[today()] || []).includes(L.name);
+    return "<div class='xmeta'><span>" + holdText(st) + "</span><span>2 rounds · breathe slowly</span></div>" +
+      "<div class='frow'><button class='xsave" + (done ? " on" : "") + "' data-xdone='" + esc(L.name) + "'>" + (done ? "✓ Done today" : "Mark done today") + "</button>" +
+      "<button class='xsave" + (saved ? " on" : "") + "' data-xsave='" + esc(L.name) + "'>" + (saved ? "★ Saved" : "☆ Save") + "</button></div>" +
+      "<p class='cue'>" + esc(st.cue) + "</p><div class='feel'><b>Feel it in:</b> " + esc(st.feel) + "</div>" +
+      "<p class='fhint'>Ease in until you feel a gentle stretch, never pain. No bouncing.</p>" +
+      "<div class='lbl'>MUSCLES STRETCHED</div>" + bodyMap(st.primary, st.secondary) + "<div class='chips'>" +
+      st.primary.map(k => "<span class='chip p'>" + MNAME[k] + "</span>").join("") +
+      st.secondary.map(k => "<span class='chip s'>" + MNAME[k] + "</span>").join("") + "</div>" +
+      "<div class='lbl'>HOW TO DO IT</div><a class='ytsearch' href='https://www.youtube.com/results?search_query=" + encodeURIComponent(L.name + " how to") +
+      "' target='_blank' rel='noopener'>▶ Watch " + esc(L.name) + " videos on YouTube ↗</a>";
+  }
   const ex = L.ex, reps = ex.lo === ex.hi ? ex.hi : ex.lo + "–" + ex.hi, saved = libSaved.includes(L.name);
   let h = "<div class='xmeta'><span>" + ex.sets + " sets × " + reps + " reps</span><span>" + L.equip + "</span></div>" +
     "<button class='xsave" + (saved ? " on" : "") + "' data-xsave='" + esc(L.name) + "'>" + (saved ? "★ Saved" : "☆ Save") + "</button>" +
@@ -1276,9 +1369,14 @@ function libDetail(L) {
   return h;
 }
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-xgroup],[data-xback],[data-xsaved],[data-xfilter],[data-xequip],[data-xopen],[data-xsave],#xview [data-fsheetclose]");
+  const t = ev.target.closest("[data-xdone],[data-xgroup],[data-xback],[data-xsaved],[data-xfilter],[data-xequip],[data-xopen],[data-xsave],#xview [data-fsheetclose]");
   if (!t) return;
-  if (t.dataset.xgroup) { libGroup = t.dataset.xgroup; libQ = ""; window.scrollTo(0, 0); }
+  if (t.dataset.xdone) {
+    const n = t.dataset.xdone, d = today(), l = stDone[d] || [];
+    stDone[d] = l.includes(n) ? l.filter(x => x !== n) : l.concat(n); if (!stDone[d].length) delete stDone[d];
+    LS.set("lift5Stretched", stDone);
+  }
+  else if (t.dataset.xgroup) { libGroup = t.dataset.xgroup; libQ = ""; window.scrollTo(0, 0); }
   else if (t.dataset.xback) { libGroup = null; libSavedOnly = false; window.scrollTo(0, 0); }
   else if (t.dataset.xsaved) { libSavedOnly = !libSavedOnly; libGroup = null; }
   else if (t.dataset.xfilter) { libShowFilter = !libShowFilter; if (!libShowFilter) libEquip = ""; }
