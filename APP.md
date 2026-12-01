@@ -17,8 +17,13 @@ Modeled on samab1/big-gunz. Two programs, switched with the buttons at the top (
 - `VID` maps id → YouTube ID, embedded via youtube-nocookie iframe when the card is open. An exercise with no verified ID shows a YouTube search link (`.ytsearch`) instead.
 - Muscle map: `BODY` path data (MIT © 2022 ELABBASSI Hicham, react-native-body-highlighter — see THIRD_PARTY_LICENSES.txt), `SLUGMAP`, `bodyMap()`.
 
-## Food tab (`view` = "food", saved in `lift5View`)
-- Top buttons switch Workout (`#wview`) / Food (`#fview`, built by `renderFood()`).
+## Screens and bottom bar (`view` saved in `lift5View`)
+- Bottom bar (`.bnav`): **Today** (`food` → `#fview`, `renderFood()`), **Workout** (`lift` → `#wview`), **Progress** (`progress` → `#pview`, `renderProgress()`), and the round **+** (`data-fab`) that opens the Add food sheet. The page header only shows on Workout.
+- Today layout (modeled on MyFitnessPal's Today screen, own design, no ads): day arrows + week strip (rings fill with calories vs goal; today dashed when empty) + logging-streak flame; Calories card (eaten / goal, left); Carbs · Fat · Protein card; Meals (one card per meal with **Log**, entries, "Copy yesterday"); Healthy habits (Water 8 × 8 oz cups; Exercise = sets ticked in the Workout tab that day); Weight (goal weight, trend tip); Notes (per day).
+- Sheets (`fSheet`): `add` (search, barcode, Scan, recent, quick add) and `settings` (profile icon / "Set your daily targets").
+- Progress: last-7-days calorie bars with the goal line + average; bodyweight latest, goal, 7-day average, history.
+
+## Food
 - Targets (`targets()`): Mifflin-St Jeor BMR × activity (1.375 / 1.55 / 1.725) + goal (0 / +250 / +400 / −500 cal), rounded to 10.
   Protein 0.8 g per lb (inside the ISSN's 1.4–2.0 g/kg), fat 25% of calories, carbs = the rest. Own calorie/protein targets override.
 - Bodyweight: one entry per day; trend = this 7-day average minus the previous 7-day average; tip if under 0.25 or over 0.75 lb/week.
@@ -29,8 +34,8 @@ Modeled on samab1/big-gunz. Two programs, switched with the buttons at the top (
 
 ## Storage (localStorage, this phone only)
 - `lift5Logs`: { id: [{d:"YYYY-MM-DD", t:ms, s:[{w,r,ok}]}] } oldest first, max 60 sessions per exercise.
-- `lift5Food`: { "YYYY-MM-DD": [{i, n, m(meal), a(amount text), k, p, c, f, t, key}] }. `lift5Weights`: { date: lb }. `lift5Profile`: {sex, age, ft, inch, act, plus, kcal, protein}. `lift5Foods`: recent foods. `lift5UsdaKey`. `lift5View`.
-- Backups (v2) = { logs, food: {days, weights, profile, foods} }; restore adds missing food entries (by `i`) and weights.
+- `lift5Food`: { "YYYY-MM-DD": [{i, n, m(meal), a(amount text), k, p, c, f, t, key}] }. `lift5Weights`: { date: lb }. `lift5Profile`: {sex, age, ft, inch, act, plus, kcal, protein}. `lift5Foods`: recent foods. `lift5UsdaKey`. `lift5View`. `lift5Water`: { date: cups }. `lift5Notes`: { date: text }. Profile also has `gw` (goal weight).
+- Backups (v2) = { logs, food: {days, weights, profile, foods, water, notes} }; restore adds missing food entries (by `i`) and weights.
 - `lift5Day`: last tab. `lift5LastBackup`: date of last manual backup. `lift5LastAuto`: date of last iPhone-app auto-save.
 - Backup = downloads a JSON file; Restore merges by date (newest edit wins).
 - Reminder banner (`#bkwarn`) shows when there are logs, no recent auto-save, and no manual backup in 7+ days.
@@ -98,7 +103,7 @@ Classic Split reuses the IDs above for the same lifts (Wide-Grip Lat Pulldown us
 - `npm test` serves the folder on :8080 and runs `tests/app.spec.js` on an iPhone 15 screen in Safari (WebKit) and Chrome.
 - `npm run test:live` runs the same tests against https://ahmedbalani.github.io/ahmed/.
 - `npm run report` opens the last HTML report (screenshots + traces of failures).
-- Covers: Food tab (targets math, USDA search + serving units, barcode lookup, quick add, past days, backups, Scan button bridge; food APIs are mocked), program switch (Classic Split days, separate logs, remembered), backup reminder, iPhone-app auto-save/restore bridge, offline copy (`iOS/Lift/index.html`) identical to `index.html`, 5 tabs load, no JS errors, every exercise 4 sets, every My 5-Day Plan exercise has a video, every card opens with 4 set rows/muscle map/video, logging + rest timer + reload persistence, add-weight tip, timer buttons, backup download, no sideways scroll.
+- Covers: Today screen layout, Log per meal, copy yesterday, water, exercise row, weight + notes, Progress chart, Food (targets math, USDA search + serving units, barcode lookup, quick add, past days, backups, Scan button bridge; food APIs are mocked), program switch (Classic Split days, separate logs, remembered), backup reminder, iPhone-app auto-save/restore bridge, offline copy (`iOS/Lift/index.html`) identical to `index.html`, 5 tabs load, no JS errors, every exercise 4 sets, every My 5-Day Plan exercise has a video, every card opens with 4 set rows/muscle map/video, logging + rest timer + reload persistence, add-weight tip, timer buttons, backup download, no sideways scroll.
 - GitHub Actions (`.github/workflows/tests.yml`) runs them on every push to `main`, and every Monday also against the live site.
 - `package.json`, `tests/`, `.github/` are dev-only; the app is still just `index.html`.
 
@@ -111,3 +116,4 @@ Classic Split reuses the IDs above for the same lifts (Wide-Grip Lat Pulldown us
 - **2026-11-30** — Added the **Classic Split** (chest/back/shoulders/legs/arms, every exercise 4 sets) as a second program with a switch at the top; My 5-Day Plan and its logs are unchanged. Exercises without a verified video show a YouTube search link. Tests cover both programs. Footer stamp 2026-11-30. Synced `iOS/Lift/index.html`.
 - **2026-11-30b** — Food tab: calorie/protein/carb/fat targets, USDA food search, barcode lookup (typed or camera), quick add, recent foods, meals, past days, bodyweight trend with lean-bulk tips. Food data goes into backups (v2). iPhone app: camera barcode scanner + camera permission (rebuild needed). Footer stamp 2026-11-30b. Synced `iOS/Lift/index.html`.
 - **2026-11-30c** — Colors changed from orange to electric blue (accent `#4da3ff`, secondary `#2f6fb5`; muscle map, tips, chips, backup banner). App icon recolored to blue (shows after the next Xcode ▶ Run). Footer stamp 2026-11-30c. Synced `iOS/Lift/index.html`.
+- **2026-11-30e** — Redesigned like MyFitnessPal's Today screen (own design, no ads): bottom bar Today / Workout / Progress + round + button; week strip with day rings and streak flame; Calories and Carbs·Fat·Protein cards; meal cards with Log buttons and Copy yesterday; Healthy habits (water, exercise); Weight with goal weight; daily Notes; Add food and Settings as bottom sheets; Progress screen with 7-day chart and weight history. Footer stamp 2026-11-30e. Synced `iOS/Lift/index.html`.

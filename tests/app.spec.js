@@ -228,52 +228,88 @@ test.describe('food', () => {
   ] };
   const OFF = { status: 1, product: { code: '0123456789012', product_name: 'Greek Yogurt', brands: 'Fage,Other',
     serving_size: '170 g', serving_quantity: 170, nutriments: { 'energy-kcal_100g': 59, proteins_100g: 10.3, carbohydrates_100g: 3.6, fat_100g: 0.4 } } };
+  const quickAdd = async (page, name, kcal, opts = {}) => {
+    await page.locator(opts.meal ? `[data-fmeal="${opts.meal}"]` : '[data-fab]').click();
+    const q = page.locator('[data-fform=quick]');
+    if (name) await q.locator('[name=n]').fill(name);
+    await q.locator('[name=k]').fill(String(kcal));
+    if (opts.p) await q.locator('[name=p]').fill(String(opts.p));
+    await q.locator('button').click();
+  };
+  const search = async (page, text, meal) => {
+    await page.locator(meal ? `[data-fmeal="${meal}"]` : '[data-fab]').click();
+    await page.locator('#fq').fill(text);
+    await page.locator('[data-fform=search] button').click();
+  };
 
   test.beforeEach(async ({ page }) => {
     await page.route(/api\.nal\.usda\.gov/, r => r.fulfill({ json: USDA }));
     await page.route(/openfoodfacts\.org/, r => r.fulfill({ json: r.request().url().includes('0123456789012') ? OFF : { status: 0 } }));
-    await page.locator('[data-view="food"]').click();
+    await page.locator('.bnav [data-view="food"]').click();
+  });
+
+  test('Today screen: week strip, calories, macros, 4 meals, habits, weight, notes', async ({ page }) => {
+    await expect(page.locator('.fttl h2')).toHaveText('Today');
+    await expect(page.locator('.wkd')).toHaveCount(7);
+    await expect(page.locator('.flame b')).toHaveText('0');
+    await expect(page.locator('.m3')).toHaveCount(3);
+    await expect(page.locator('.mcard')).toHaveCount(4);
+    await expect(page.locator('.logbtn')).toHaveCount(4);
+    await expect(page.locator('.sech h3')).toHaveText(['Meals', 'Healthy habits', 'Weight', 'Notes']);
+    await expect(page.locator('header')).toBeHidden();
   });
 
   test('targets come from height, age and weight', async ({ page }) => {
-    await expect(page.locator('#fview')).toContainText('Set your height, age and weight');
-    await page.locator('#fw').fill('180');
-    await page.locator('[data-fform=weight] button').click();
+    await expect(page.locator('.setup')).toBeVisible();
+    await page.locator('[data-fsheet=settings]').first().click();
     const f = page.locator('[data-fform=prof]');
     await f.locator('[name=age]').fill('30');
     await f.locator('[name=ft]').fill('5');
     await f.locator('[name=inch]').fill('10');
+    await f.locator('[name=w]').fill('180');
+    await f.locator('[name=gw]').fill('190');
     await f.locator('button').click();
     // Mifflin-St Jeor: 10*81.65 + 6.25*177.8 - 150 + 5 = 1782 → ×1.55 ≈ 2760, +400 = 3160; protein 0.8×180 = 144
-    await expect(page.locator('#fview')).toContainText('3160 cal');
-    await expect(page.locator('#fview')).toContainText('144 g protein');
-    await expect(page.locator('#fview .mac').first()).toContainText('0 / 3160 cal');
+    await expect(page.locator('.calrow')).toContainText('0 cal / 3,160');
+    await expect(page.locator('.calrow')).toContainText('3,160 left');
+    await expect(page.locator('.m3').nth(2)).toContainText('0 g / 144');
+    await expect(page.locator('[data-fopen=weight]')).toContainText('Goal weight: 190 lbs');
     await page.reload();
-    await expect(page.locator('#fview')).toBeVisible();      // remembers the Food tab
-    await expect(page.locator('#fview .mac').first()).toContainText('/ 3160 cal');
+    await expect(page.locator('#fview')).toBeVisible();      // remembers the Today screen
+    await expect(page.locator('.calrow')).toContainText('3,160');
   });
 
   test('search, add 150 g, survives reload, then delete', async ({ page }) => {
-    await page.locator('#fq').fill('chicken breast');
-    await page.locator('[data-fform=search] button').click();
+    await search(page, 'chicken breast');
     await expect(page.locator('[data-fpick]')).toHaveCount(2);
     await expect(page.locator('[data-fpick]').first()).toContainText('Chicken, broilers');   // generic food listed before brands
     await page.locator('[data-fpick]').first().click();
     await page.locator('#famt').fill('150');
     await expect(page.locator('#ftot')).toContainText('248 cal · 46.5 g protein');
     await page.locator('[data-fadd]').click();
-    await expect(page.locator('#fview .mac').first()).toContainText('248');
+    await expect(page.locator('.sheet')).toHaveCount(0);
+    await expect(page.locator('.calrow')).toContainText('248 cal');
     await page.reload();
     await expect(page.locator('.fe')).toHaveCount(1);
     await expect(page.locator('.fe')).toContainText('150 g · 248 cal');
+    await page.locator('[data-fab]').click();
     await expect(page.locator('[data-frecent]')).toHaveCount(1);                            // shows in Recent
+    await page.locator('.shh [data-fsheetclose]').click();
     await page.locator('[data-fdel]').click();
     await expect(page.locator('.fe')).toHaveCount(0);
   });
 
+  test('Log under a meal adds to that meal', async ({ page }) => {
+    await search(page, 'chicken', 'Snacks');
+    await expect(page.locator('.shh b')).toHaveText('Add food to Snacks');
+    await page.locator('[data-fpick]').first().click();
+    await expect(page.locator('[data-fadd]')).toHaveText('Add to Snacks');
+    await page.locator('[data-fadd]').click();
+    await expect(page.locator('.mcard').nth(3).locator('.fe')).toHaveCount(1);
+  });
+
   test('branded food can be added by serving', async ({ page }) => {
-    await page.locator('#fq').fill('chicken strips');
-    await page.locator('[data-fform=search] button').click();
+    await search(page, 'chicken strips');
     await page.locator('[data-fpick]').nth(1).click();
     await expect(page.locator('#funit')).toHaveValue('serving');
     await page.locator('#famt').fill('2');
@@ -281,63 +317,106 @@ test.describe('food', () => {
   });
 
   test('barcode lookup by number', async ({ page }) => {
+    await page.locator('[data-fab]').click();
     await page.locator('#fcode').fill('0123456789012');
     await page.locator('[data-fform=code] button').click();
     await expect(page.locator('.fpick')).toContainText('Greek Yogurt · Fage');
     await expect(page.locator('#ftot')).toContainText('100 cal · 17.5 g protein');      // 1 × 170 g
     await page.locator('[data-fadd]').click();
     await expect(page.locator('.fe')).toContainText('Greek Yogurt');
+    await page.locator('[data-fab]').click();
     await page.locator('#fcode').fill('11112222');
     await page.locator('[data-fform=code] button').click();
     await expect(page.locator('.fmsg')).toContainText("isn't in the food database");
   });
 
-  test('quick add', async ({ page }) => {
-    const q = page.locator('[data-fform=quick]');
-    await q.locator('[name=n]').fill('Protein shake');
-    await q.locator('[name=k]').fill('160');
-    await q.locator('[name=p]').fill('30');
-    await q.locator('button').click();
+  test('quick add, macros and streak', async ({ page }) => {
+    await quickAdd(page, 'Protein shake', 160, { p: 30 });
     await expect(page.locator('.fe')).toContainText('Protein shake');
-    await expect(page.locator('#fview .mac').nth(1)).toContainText('30');
+    await expect(page.locator('.m3').nth(2)).toContainText('30 g');
+    await expect(page.locator('.flame b')).toHaveText('1');
   });
 
-  test('previous days can be viewed and logged', async ({ page }) => {
+  test('previous days via arrows and week strip', async ({ page }) => {
     await page.locator('[data-fday="-1"]').click();
-    await expect(page.locator('.fdate b')).not.toHaveText('Today');
-    const q = page.locator('[data-fform=quick]');
-    await q.locator('[name=k]').fill('500');
-    await q.locator('button').click();
+    await expect(page.locator('.fttl h2')).not.toHaveText('Today');
+    await quickAdd(page, 'Rice', 500);
     await page.locator('[data-fday="1"]').click();
-    await expect(page.locator('.fdate b')).toHaveText('Today');
+    await expect(page.locator('.fttl h2')).toHaveText('Today');
     await expect(page.locator('.fe')).toHaveCount(0);
+  });
+
+  test('copy yesterday\'s meal', async ({ page }) => {
+    await page.locator('[data-fday="-1"]').click();
+    await quickAdd(page, 'Eggs', 210, { meal: 'Breakfast' });
+    await page.locator('[data-fday="1"]').click();
+    await page.locator('[data-fcopy="Breakfast"]').click();
+    await expect(page.locator('.mcard').first().locator('.fe')).toContainText('Eggs');
+    await expect(page.locator('.flame b')).toHaveText('2');
+  });
+
+  test('water cups', async ({ page }) => {
+    await page.locator('[data-fopen=water]').click();
+    await page.locator('[data-fwater="3"]').click();
+    await expect(page.locator('.cup.on')).toHaveCount(3);
+    await expect(page.locator('[data-fopen=water]')).toContainText('24 oz');
+    await page.locator('[data-fwater="3"]').click();         // tap the last one again to undo it
+    await expect(page.locator('.cup.on')).toHaveCount(2);
+    await page.reload();
+    await expect(page.locator('[data-fopen=water]')).toContainText('16 oz');
+  });
+
+  test('exercise row shows sets logged in the Workout tab', async ({ page }) => {
+    await page.locator('.bnav [data-view="lift"]').click();
+    await page.locator('#day [data-open]').first().click();
+    await page.locator('#day .set .ck').first().click();
+    await page.locator('.bnav [data-view="food"]').click();
+    await expect(page.locator('.hrow[data-view=lift]')).toContainText('1 sets logged today');
+  });
+
+  test('weight and notes', async ({ page }) => {
+    await page.locator('[data-fopen=weight]').click();
+    await page.locator('#fw').fill('181.4');
+    await page.locator('[data-fform=weight] button').click();
+    await expect(page.locator('[data-fopen=weight]')).toContainText('181.4 lb today');
+    await page.locator('[data-fopen=note]').click();
+    await page.locator('#fnote').fill('Felt strong');
+    await page.waitForTimeout(600);
+    await page.reload();
+    await expect(page.locator('#fnote')).toHaveValue('Felt strong');
+  });
+
+  test('Progress: last 7 days chart and weight history', async ({ page }) => {
+    await quickAdd(page, '', 700);
+    await page.locator('.bnav [data-view="progress"]').click();
+    await expect(page.locator('.week .wb')).toHaveCount(7);
+    await expect(page.locator('.week .wb.cur title')).toHaveText('700 cal');
+    await expect(page.locator('#pview')).toContainText('Average 700 cal a day');
   });
 
   test('food goes into backups', async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'WebKit handles file downloads differently');
-    const q = page.locator('[data-fform=quick]');
-    await q.locator('[name=n]').fill('Oats');
-    await q.locator('[name=k]').fill('300');
-    await q.locator('button').click();
+    await quickAdd(page, 'Oats', 300);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#bkbtn').click()]);
     const data = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
     expect(JSON.stringify(data.food.days)).toContain('Oats');
   });
 
   test('camera Scan button only in the new iPhone app, and its result is looked up', async ({ page }) => {
+    await page.locator('[data-fab]').click();
     await expect(page.locator('[data-fscan]')).toHaveCount(0);
     await page.addInitScript(() => {
       window.liftCanScan = true;
       window.webkit = { messageHandlers: { lift: { postMessage: m => { if (m.type === 'scan') setTimeout(() => window.liftBarcode('0123456789012'), 0); } } } };
     });
     await page.reload();
+    await page.locator('[data-fab]').click();
     await page.locator('[data-fscan]').click();
     await expect(page.locator('.fpick')).toContainText('Greek Yogurt');
   });
 
-  test('food tab fits an iPhone screen', async ({ page }) => {
-    await page.locator('#fq').fill('chicken');
-    await page.locator('[data-fform=search] button').click();
+  test('Today screen fits an iPhone screen', async ({ page }) => {
+    await search(page, 'chicken');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });
